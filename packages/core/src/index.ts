@@ -1,4 +1,2 @@
-export const version = "0.0.0";
-
-// Envelope and bus implementation will live here.
-// Core owns and exports the Zod schemas.
+export * from "./schema.js";
+export * from "./bus.js";
