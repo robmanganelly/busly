@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["import", "typescript"],
+  "rules": {
+    "import/no-cycle": "error"
+  },
+  "overrides": [
+    {
+      "files": ["packages/core/**/*.{ts,tsx,js,jsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@wire/js-adapter",
+                "message": "Core must not import from adapters. Adapters depend on core."
+              },
+              {
+                "name": "@wire/ngx-adapter",
+                "message": "Core must not import from adapters. Adapters depend on core."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
