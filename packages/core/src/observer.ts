@@ -3,12 +3,12 @@ import { IEnvelope } from "./schema";
 
 type SubscriptionId = string;
 type EventType = string;
-
+type SubscriptionHandler<K = unknown> = (type: string, payload: IEnvelope["payload"], event?: IEnvelope<K>) => void;
 /**
  * This is the core class that handles the subscription
  */
 export class Observer {
-  private readonly fns = new Map<SubscriptionId, (envelope: IEnvelope) => void>();
+  private readonly fns = new Map<SubscriptionId, SubscriptionHandler<any>>();
   private readonly subs = new Map<EventType, SubscriptionId[]>();
 
   private getSubs(type: EventType) {
@@ -21,17 +21,21 @@ export class Observer {
 
   constructor() {
     channel.onmessage = (ev: MessageEvent<IEnvelope>) => {
-      const subs = this.getSubs(ev.data.type);
-      subs.forEach((id) => {
-        const fn = this.getFns(id);
-        if (fn) {
-          queueMicrotask(() => fn(ev.data));
-        }
-      });
+      this.dispatch(ev.data);
     };
   }
 
-  protected subscribe(type: string, handler: (envelope: IEnvelope) => void) {
+  public dispatch(ev: IEnvelope) {
+    const subs = this.getSubs(ev.type);
+    subs.forEach((id) => {
+      const fn = this.getFns(id);
+      if (fn) {
+        queueMicrotask(() => fn(ev.type, ev.payload, ev));
+      }
+    });
+  }
+
+  protected subscribe<K>(type: string, handler: SubscriptionHandler<K>) {
     const id = crypto.randomUUID();
     this.subs.set(type, this.getSubs(type).concat(id));
     this.fns.set(id, handler);

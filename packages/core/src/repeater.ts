@@ -1,3 +1,4 @@
+import { observer } from "./observer";
 import { IEnvelope } from "./schema";
 
 /**
@@ -13,7 +14,7 @@ export class Repeater {
    * @param payload - The payload of the event.
    */
   public propagateLocally<K = unknown>(envelope: IEnvelope<K>): void {
-    // TODO: capture the event
+    observer.dispatch(envelope);
   }
 }
 
