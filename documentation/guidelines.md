@@ -34,3 +34,8 @@ Responsibilities:
   - Handles the events.
   - Validates the event. (e.g. Zod)
   - Emits the event to the framework. (e.g. React, Vue, Angular, etc.)
+
+TODO
+define efficient mechanism to prune channels.
+the public api should not be aware that we use a map of channels.
+pruning should be done by understanding whose channels are no longer needed
