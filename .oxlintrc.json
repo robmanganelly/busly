@@ -15,10 +15,6 @@
               {
                 "name": "@wire/js-adapter",
                 "message": "Core must not import from adapters. Adapters depend on core."
-              },
-              {
-                "name": "@wire/ngx-adapter",
-                "message": "Core must not import from adapters. Adapters depend on core."
               }
             ]
           }
