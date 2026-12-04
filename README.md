@@ -6,6 +6,7 @@ Framework-agnostic event bus for microfrontends and multi-tab coordination using
 
 - `@wire/core` — pure JS event bus + envelope schemas
 - `@wire/js-adapter` — vanilla JS adapter
+- `@wire/ngx-adapter` — Angular adapter
 
 ## Setup
 

@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "pnpm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "@wire/ngx-adapter": {
+      "projectType": "library",
+      "root": "projects/wire/ngx-adapter",
+      "sourceRoot": "projects/wire/ngx-adapter",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/wire/ngx-adapter/tsconfig.lib.json",
+            "outputPath": "dist/wire/ngx-adapter"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/wire/ngx-adapter/tsconfig.spec.json"
+          }
+        }
+      }
+    }
+  }
+}
