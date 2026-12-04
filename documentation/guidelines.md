@@ -3,7 +3,7 @@
 ## Baselines
 
 - Transport: BroadcastChannel (same-origin). Covers same-window heterogeneous microfrontends and multi-tab.
-- Shape: Global pure-JS event bus. Callback-based (`subscribe` / `publish`). No framework DI. No RxJS as the shared contract.
+- Shape: API tbd
 - Core semantics: Fire-and-forget events. No state held in the bus. Replay or logging are optional side layers.
 - Local + remote: `publish` always invokes local handlers, then posts to the channel. Incoming messages only invoke local handlers. Keyed by event `type`.
 - Envelope:

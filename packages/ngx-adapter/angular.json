@@ -30,6 +30,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
+            "runner": "vitest",
+            "browsers": ["ChromiumHeadless"],
             "tsConfig": "projects/wire/ngx-adapter/tsconfig.spec.json"
           }
         }
