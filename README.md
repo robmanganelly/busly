@@ -42,12 +42,12 @@ SSR support is on the [roadmap](documentation/roadmap.md), in triage.
 
 ## Docs
 
-Docs site source: `packages/doc-site` (VitePress). Package pages live in the site. Each package README is a short overview and a docs link.
+Docs site source: `packages/wire-docs` (VitePress). Package pages live in the site. Each package README is a short overview and a docs link.
 
 ```bash
-pnpm --filter @wire/doc-site dev      # local dev server
-pnpm --filter @wire/doc-site build    # output: packages/doc-site/.vitepress/dist
-pnpm --filter @wire/doc-site preview  # serve the built site
+pnpm --filter @wire/wire-docs dev      # local dev server
+pnpm --filter @wire/wire-docs build    # output: packages/wire-docs/.vitepress/dist
+pnpm --filter @wire/wire-docs preview  # serve the built site
 ```
 
 ## Setup

@@ -1,5 +1,5 @@
 {
-  "name": "@wire/doc-site",
+  "name": "@wire/wire-docs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
