@@ -11,15 +11,13 @@
     }
   },
   "files": ["dist"],
+  "sideEffects": false,
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
     "test": "vitest run",
     "clean": "rm -rf dist"
-  },
-  "dependencies": {
-    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@vitest/browser-playwright": "^5.0.0",

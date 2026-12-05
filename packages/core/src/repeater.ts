@@ -1,25 +1,11 @@
-import { observer } from "./observer";
-import { IEnvelope } from "./schema";
+import { dispatch, hasSubscribers } from "./observer.js";
+import type { IEnvelope } from "./schema.js";
 
 /**
- * Responsible from catching local events
- * it is not a stateful state source it will not
- * replay or log events, only capture them, to make them
- * available to local handlers.
+ * Delivers a clone of an envelope emitted in this context, after the current task.
+ * Not stateful: it does not replay or log events.
  */
-export class Repeater {
-  /**
-   * Captures an event.
-   * @param type - The type of the event.
-   * @param payload - The payload of the event.
-   */
-  public propagateLocally<K = unknown>(envelope: IEnvelope<K>): void {
-    observer.dispatch(envelope);
-  }
+export function propagateLocally(envelope: IEnvelope): void {
+  if (!hasSubscribers(envelope.type)) return;
+  dispatch(structuredClone(envelope));
 }
-
-/**
- * global catcher instance.
- * adapters will use this instance to hook into the local event system.
- */
-export const repeater = new Repeater();

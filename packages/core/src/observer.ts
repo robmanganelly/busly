@@ -1,55 +1,51 @@
-import { channel } from "./channel";
-import { IEnvelope } from "./schema";
+import { getChannel } from "./channel.js";
+import type { IEnvelope } from "./schema.js";
 
-type SubscriptionId = string;
 type EventType = string;
-type SubscriptionHandler<K = unknown> = (type: string, payload: IEnvelope["payload"], event?: IEnvelope<K>) => void;
+export type SubscriptionHandler<K = unknown> = (event: IEnvelope<K>) => void;
+
+const registry = new Map<EventType, Set<SubscriptionHandler<any>>>();
+let activeChannel: BroadcastChannel | null = null;
+
 /**
- * This is the core class that handles the subscription
+ * Queues each handler of the envelope's type as its own microtask.
+ * A handler unsubscribed before its turn is skipped.
  */
-export class Observer {
-  private readonly fns = new Map<SubscriptionId, SubscriptionHandler<any>>();
-  private readonly subs = new Map<EventType, SubscriptionId[]>();
-
-  private getSubs(type: EventType) {
-    return this.subs.get(type) || [];
-  }
-
-  private getFns(id: SubscriptionId) {
-    return this.fns.get(id);
-  }
-
-  constructor() {
-    channel.onmessage = (ev: MessageEvent<IEnvelope>) => {
-      this.dispatch(ev.data);
-    };
-  }
-
-  public dispatch(ev: IEnvelope) {
-    const subs = this.getSubs(ev.type);
-    subs.forEach((id) => {
-      const fn = this.getFns(id);
-      if (fn) {
-        queueMicrotask(() => fn(ev.type, ev.payload, ev));
-      }
-    });
-  }
-
-  protected subscribe<K>(type: string, handler: SubscriptionHandler<K>) {
-    const id = crypto.randomUUID();
-    this.subs.set(type, this.getSubs(type).concat(id));
-    this.fns.set(id, handler);
-    return () => this.unsubscribe(type, id);
-  }
-
-  private unsubscribe(type: EventType, id: SubscriptionId) {
-    const subs = this.getSubs(type);
-    const i = subs.indexOf(id);
-    if (i > -1) {
-      subs.splice(i, 1);
-    }
-    this.fns.delete(id);
-  }
+export function dispatch(envelope: IEnvelope): void {
+  const set = registry.get(envelope.type);
+  if (!set) return;
+  for (const hd of set) queueMicrotask(() => void (set.has(hd) && hd(envelope)));
 }
 
-export const observer = new Observer();
+function activateChannel(): void {
+  if (activeChannel) return;
+  activeChannel = getChannel();
+  activeChannel?.addEventListener("message", (ev: MessageEvent<IEnvelope>) => dispatch(ev.data));
+}
+
+/**
+ * Registers a handler for an event type.
+ * @returns A function that removes the handler.
+ */
+export function subscribe<K = unknown>(type: string, handler: SubscriptionHandler<K>): () => void {
+  activateChannel();
+  let set = registry.get(type);
+
+  if (!set) {
+    set = new Set();
+    registry.set(type, set);
+  }
+
+  set.add(handler);
+
+  return () => {
+    set.delete(handler);
+    if (set.size === 0 && registry.get(type) === set) {
+      registry.delete(type);
+    }
+  };
+}
+
+export function hasSubscribers(type: EventType): boolean {
+  return registry.has(type);
+}

@@ -5,15 +5,15 @@
 - Transport: BroadcastChannel (same-origin). Covers same-window heterogeneous microfrontends and multi-tab.
 - Shape: API tbd
 - Core semantics: Fire-and-forget events. No state held in the bus. Replay or logging are optional side layers.
-- Local + remote: `publish` always invokes local handlers, then posts to the channel. Incoming messages only invoke local handlers. Keyed by event `type`.
+- Local + remote: `emit` posts to the channel, then delivers a structured clone to local handlers in a microtask, so every handler receives a copy in every context. Incoming messages only invoke local handlers. Keyed by event `type`.
 - Envelope:
   ```ts
   interface Envelope<T = unknown> {
-    v: 1;
+    v: number;
     type: string;
     payload: T;
     ts: number;
-    source?: string;
+    source: string;
   }
   ```
   This is the exact object sent and received. Event names are plain and stable so any consumer can subscribe without shared secrets.
@@ -27,10 +27,11 @@ Responsibilities:
   - Creates the bus
   - Emits the events to the channel.
   - Ensures the event is available to local handlers.
-  - Does not subscribe or handle subscription logic.
+  - Owns the single handler registry per context (`subscribe`).
+  - Public API is only what `index.ts` exports (`emit`, `subscribe`, types). Modules are the internal boundaries.
 - Adapters:
   - Adapts the bus to the framework. (e.g. React, Vue, Angular, etc.)
-  - Subscribes to the channel.
+  - Subscribes through `subscribe`; never opens its own channel.
   - Handles the events.
   - Validates the event. (e.g. Zod)
   - Emits the event to the framework. (e.g. React, Vue, Angular, etc.)

@@ -1,39 +1,22 @@
-import { repeater } from "./repeater";
-import { IEnvelope } from "./schema";
-import { EventOptions } from "./options";
-import { channel } from "./channel";
+import { getChannel } from "./channel.js";
+import type { IEventOptions } from "./options.js";
+import { propagateLocally } from "./repeater.js";
+import type { IEnvelope } from "./schema.js";
+
+const DEFAULT_SOURCE = "default";
 
 /**
- * Defines the API of the event bus.
- * Framework-agnostic.
+ * Emits an event to other contexts, then to handlers in this context.
+ * Throws a DataCloneError, without delivering anywhere, if the payload can't be structured-cloned.
  */
-export class Bus {
-  private readonly options = new EventOptions({
-    eventSource: "default",
-  });
-
-  private wrap<K = unknown>(type: string, payload: K, options: EventOptions): IEnvelope<K> {
-    return {
-      v: 1,
-      type,
-      ts: Date.now(),
-      payload,
-      source: options.eventSource,
-    };
-  }
-
-  /**
-   * Emits an event
-   */
-  public emit<K = unknown>(type: string, payload: K, options = this.options) {
-    const envelope = this.wrap(type, payload, options);
-    repeater.propagateLocally(envelope);
-    channel.postMessage(envelope);
-  }
+export function emit<K = unknown>(type: string, payload: K, options?: IEventOptions): void {
+  const envelope: IEnvelope<K> = {
+    v: 1,
+    type,
+    ts: Date.now(),
+    payload,
+    source: options?.source ?? DEFAULT_SOURCE,
+  };
+  getChannel()?.postMessage(envelope);
+  propagateLocally(envelope);
 }
-
-/**
- * global bus instance.
- * adapters will use this instance to emit events.
- */
-export const bus = new Bus();

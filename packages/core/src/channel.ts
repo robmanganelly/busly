@@ -1,4 +1,19 @@
+let channel: BroadcastChannel | null | undefined;
+
+const isChannelAvailable = () => typeof BroadcastChannel !== "undefined";
+
 /**
- * global instance of the broadcast channel.
+ * Shared channel for cross-context delivery, created on first use.
+ * Returns null where BroadcastChannel is unavailable (e.g. during SSR).
  */
-export const channel = new BroadcastChannel("wire");
+export function getChannel(): BroadcastChannel | null {
+  if (channel !== undefined) return channel;
+
+  channel = isChannelAvailable() ? new BroadcastChannel("wire") : null;
+
+  if (channel && "unref" in channel && typeof channel.unref === "function") {
+    channel.unref(); // Node keeps the process alive while a channel is referenced.
+  }
+
+  return channel;
+}
