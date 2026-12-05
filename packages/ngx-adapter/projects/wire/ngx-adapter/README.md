@@ -1,64 +1,203 @@
-# NgxAdapter
+# `@wire/ngx-adapter`
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Angular adapter for the Wire event bus (`@wire/core`). Same-origin microfrontends and multi-tab apps can emit and listen with an API close to `@ngrx/signals/events`, without coupling Wire to SignalStore.
 
-## Code scaffolding
+This package is intentionally low-level: **dispatch + listen services only**. It does not ship SignalStore features (`withReducer` / `withEventHandlers` clones). Compose those from `@ngrx/signals` yourself when you want store integration.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Install
 
 ```bash
-ng generate --help
+pnpm add @wire/ngx-adapter @wire/core
 ```
 
-## Building
+Peers: `@angular/core`, `@angular/common`, `@wire/core`.
 
-To build the library, run:
+Event creators usually come from `@wire/events` (or any object with the same shape as NgRx Signals event creators: a function plus a `.type` string).
 
 ```bash
-ng build ngx-adapter
+pnpm add @wire/events
 ```
 
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
+## Mental model
 
-### Publishing the Library
+| Concern | Wire | NgRx Signals Events |
+|--------|------|---------------------|
+| Transport | `@wire/core` (BroadcastChannel + local delivery) | In-process Subjects |
+| Emit | `WireDispatcher.dispatch` / `injectWireDispatch` | `Dispatcher` / `injectDispatch` |
+| Listen (state / immediate) | `WireEvents.on(...)` | `ReducerEvents.on(...)` |
+| Listen (effects / deferred) | `WireEvents.lazy(...)` | `Events.on(...)` |
+| Timing split | **Two methods on one service** | **Two services** |
 
-Once the project is built, you can publish your library by following these steps:
+NgRx feeds reducers synchronously, then effects on `queueScheduler`. Wire keeps one root `WireEvents` service:
 
-1. Navigate to the `dist` directory:
+- **`on`** — after core’s delivery microtask, sync fan-out to all `on` subscribers (prefer state updates).
+- **`lazy`** — same events, then one `queueScheduler` hop, then fan-out (prefer side effects).
 
-   ```bash
-   cd dist/ngx-adapter
-   ```
+Delivery is owned by core. Remote envelopes never go through `WireDispatcher`; both local and cross-context traffic reach listeners via `subscribe`.
 
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
+## Define events
 
-## Running unit tests
+```ts
+import { eventGroup, type } from '@wire/events';
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+export const counterPageEvents = eventGroup({
+  source: 'Counter Page',
+  events: {
+    increment: type<void>(),
+    set: type<number>(),
+    loadSuccess: type<{ count: number }>(),
+  },
+});
 ```
 
-## Running end-to-end tests
+Creators are structured-clone friendly values: `{ type, payload }`. Payloads **must** be structured-cloneable — they are posted across contexts.
 
-For end-to-end (e2e) testing, run:
+## Emit
 
-```bash
-ng e2e
+`WireDispatcher` and default options are root-injectable. No provider setup is required for the default `source: 'wire-ngx-adapter'`.
+
+### `WireDispatcher`
+
+```ts
+import { inject, Component } from '@angular/core';
+import { WireDispatcher } from '@wire/ngx-adapter';
+import { counterPageEvents } from './counter.events';
+
+@Component({...})
+export class Counter {
+  readonly #dispatcher = inject(WireDispatcher);
+
+  increment(): void {
+    this.#dispatcher.dispatch(counterPageEvents.increment());
+  }
+
+  set(count: number): void {
+    this.#dispatcher.dispatch(counterPageEvents.set(count));
+  }
+}
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### `injectWireDispatch` (self-dispatching group)
 
-## Additional Resources
+Like NgRx `injectDispatch`:
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```ts
+import { injectWireDispatch } from '@wire/ngx-adapter';
+import { counterPageEvents } from './counter.events';
+
+const dispatch = injectWireDispatch(counterPageEvents);
+
+dispatch.increment();
+dispatch.set(42);
+```
+
+Optional `{ injector }` when calling outside an injection context.
+
+### Custom `source` (optional)
+
+```ts
+import { provideDispatcher } from '@wire/ngx-adapter';
+
+bootstrapApplication(App, {
+  providers: [provideDispatcher({ source: 'shell' })],
+});
+```
+
+`provideDispatcher` also registers `WireDispatcher` with those options. Omit it when defaults are fine.
+
+## Listen
+
+```ts
+import { inject, Component } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { WireEvents } from '@wire/ngx-adapter';
+import { counterPageEvents } from './counter.events';
+
+@Component({...})
+export class CounterListener {
+  readonly #events = inject(WireEvents);
+
+  constructor() {
+    this.#events
+      .on(counterPageEvents.set)
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ payload }) => {
+        // immediate cohort — good for applying state
+      });
+
+    this.#events
+      .lazy(counterPageEvents.set)
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ payload }) => {
+        // deferred cohort (queueScheduler) — good for side effects
+      });
+  }
+}
+```
+
+Notes:
+
+- Pass one or more creators: `on(a, b)` / `lazy(a, b)` merges those streams.
+- Empty `on()` / `lazy()` throws (no listen-all in v1).
+- Returns a plain `Observable` (not a Subject). Teardown is normal RxJS / `takeUntilDestroyed`.
+- Per event type, listeners share one core subscription (ref-counted). `lazy` reuses the `on` stream so there is one deferred schedule per type, not per subscriber.
+- A throw in one subscriber does not tear down other listeners or the core bridge.
+- Runtime envelopes may include core fields (`v`, `ts`, `source`, …) beyond `{ type, payload }`.
+
+## Optional: SignalStore without Wire store features
+
+Wire does **not** provide `withWireReducer` / `withWireEventHandlers`. NgRx’s `withReducer` is hardcoded to `ReducerEvents`, so it cannot listen to Wire.
+
+Use NgRx `withEventHandlers` and inject `WireEvents`:
+
+```ts
+import { signalStore, withState, patchState } from '@ngrx/signals';
+import { withEventHandlers } from '@ngrx/signals/events';
+import { inject } from '@angular/core';
+import { tap, switchMap } from 'rxjs';
+import { WireEvents, WireDispatcher } from '@wire/ngx-adapter';
+import { counterPageEvents } from './counter.events';
+
+export const CounterStore = signalStore(
+  withState({ count: 0 }),
+  withEventHandlers((store, events = inject(WireEvents), dispatcher = inject(WireDispatcher)) => [
+    // state: immediate Wire cohort
+    events.on(counterPageEvents.set).pipe(
+      tap(({ payload }) => patchState(store, { count: payload })),
+    ),
+
+    // effects: deferred Wire cohort — dispatch follow-ups on Wire yourself
+    events.lazy(counterPageEvents.increment).pipe(
+      switchMap(() => fetch('/api/count').then((r) => r.json())),
+      tap((data) => dispatcher.dispatch(counterPageEvents.loadSuccess(data))),
+    ),
+  ]),
+);
+```
+
+### Auto-redispatch footgun
+
+`withEventHandlers` will **NgRx-`dispatch`** values that look like NgRx events when your Observable **emits** them (e.g. `map(() => someEvent())`). That hits the **NgRx** bus, not Wire.
+
+For Wire follow-up events, call `WireDispatcher` / `injectWireDispatch` in a `tap` (as above). Do not rely on NgRx’s auto-redispatch path.
+
+## Public API
+
+| Export | Role |
+|--------|------|
+| `WireDispatcher` | `dispatch(event)` → `@wire/core` `emit` |
+| `injectWireDispatch` | Self-dispatching helpers for an event group |
+| `provideDispatcher` | Override envelope `source` (+ provide dispatcher) |
+| `WireEvents` | `on(...)` / `lazy(...)` listen Observables |
+
+## Out of scope (this package)
+
+- SignalStore features (`withReducer`, case-reducer `on`, etc.)
+- Hierarchical / parent-injector event scopes (Wire transport is process-global per context)
+- Listen-all (`on()` with no creators)
+- Framework adapters for React/Vue (separate packages)
+
+## Related packages
+
+- `@wire/core` — bus, envelope, `emit` / `subscribe`
+- `@wire/events` — `eventGroup` / `type` creators (NgRx-shaped, small bundle)
