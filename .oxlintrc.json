@@ -19,6 +19,10 @@
               {
                 "name": "@wire/ngx-adapter",
                 "message": "Core must not import from adapters. Adapters depend on core."
+              },
+              {
+                "name": "@wire/events",
+                "message": "Core must not import from other wire packages."
               }
             ]
           }

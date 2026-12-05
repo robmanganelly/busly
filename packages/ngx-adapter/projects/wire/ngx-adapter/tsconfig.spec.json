@@ -3,6 +3,7 @@
 {
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
+    "rootDir": "./src/lib",
     "outDir": "../../../out-tsc/spec",
     "types": ["vitest/globals"]
   },
