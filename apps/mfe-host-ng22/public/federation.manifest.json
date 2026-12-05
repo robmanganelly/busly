@@ -1,0 +1,4 @@
+{
+  "mfe-remote-ng21": "http://localhost:4201/remoteEntry.json",
+  "mfe-remote-js": "http://localhost:4202/remoteEntry.json"
+}

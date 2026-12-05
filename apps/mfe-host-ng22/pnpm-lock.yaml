@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      '@angular-architects/native-federation':
+        specifier: 22.3.0
+        version: 22.3.0(@angular/build@22.3.0(@angular/compiler-cli@22.3.2(@angular/compiler@22.3.2)(typescript@6.0.3))(@angular/compiler@22.3.2)(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(jiti@2.7.0)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@6.0.3))(chokidar@6.0.0)
       '@angular/common':
         specifier: ^22.3.0
         version: 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -203,6 +206,9 @@ importers:
       '@angular/router':
         specifier: ^22.3.0
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
+      es-module-shims:
+        specifier: ^2.8.0
+        version: 2.8.4
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
@@ -219,6 +225,9 @@ importers:
       '@angular/compiler-cli':
         specifier: ^22.3.0
         version: 22.3.2(@angular/compiler@22.3.2)(typescript@6.0.3)
+      '@softarc/native-federation-orchestrator':
+        specifier: ^4.10.0
+        version: 4.10.2(@softarc/native-federation@4.11.0)
       '@tailwindcss/postcss':
         specifier: ^4.1.12
         version: 4.3.5
@@ -244,6 +253,15 @@ packages:
   '@ampproject/remapping@2.3.0':
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
     engines: {node: '>=6.0.0'}
+
+  '@angular-architects/native-federation@22.3.0':
+    resolution: {integrity: sha512-yG5XCYcHBMVlwTN62Jp4KjFCmYYDFKdSx1aNL4WreJQchyRbHqk6BhRXEBpeVOoThJMmbfuMslp7xSkfbL5q/w==}
+    peerDependencies:
+      '@angular/build': ~22.3.0
+      '@angular/localize': ~22.3.0
+    peerDependenciesMeta:
+      '@angular/localize':
+        optional: true
 
   '@angular-devkit/architect@0.2203.0':
     resolution: {integrity: sha512-pnLupy97/gcfxjSanEDSmK6W+SUlGxdpehbR/kl6PWsHyIOQI9gDwMDNv79jHw1JRyF0QGd+oYrg55l16BKDuw==}
@@ -443,6 +461,26 @@ packages:
 
   '@bufbuild/protobuf@2.17.0':
     resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
+
+  '@chialab/cjs-to-esm@0.19.2':
+    resolution: {integrity: sha512-si+dfCzglT+zh+4okOjA+BKnb2SfdmD81pEYW9qgtzWQbHSSai4niz7kd0Q7JtfHSMlttYkYw1TSybl1M7ETpA==}
+    engines: {node: '>=18'}
+
+  '@chialab/esbuild-plugin-commonjs@0.19.1':
+    resolution: {integrity: sha512-jqX7SmHjelH90DrIUZoB9iGoMdML4hKCwqomZrfvfgx6t22llDXP7MkawHmrny/kZmreA0Ytjsp46dsV51OioQ==}
+    engines: {node: '>=18'}
+
+  '@chialab/esbuild-rna@0.19.3':
+    resolution: {integrity: sha512-os4rxgolT256uO6OPP2FZE8/CPdSFN7j7QrqPWjLI2ZsPRds4K0nQTEtJm8FOEmWhGJZxFa4ofxzwFIhWyabhw==}
+    engines: {node: '>=18'}
+
+  '@chialab/estransform@0.20.1':
+    resolution: {integrity: sha512-TNehGtFfPVAsZ9wkcFcVTs4TyeZKCvBzAFJH6SaW8u6FOAOWDFLY2qxLxE3gESaYHC+9Mbt8NDvojapSO58flQ==}
+    engines: {node: '>=18'}
+
+  '@chialab/node-resolve@0.19.1':
+    resolution: {integrity: sha512-J4i4YJNaFuYG6UWpum9y8XfICWsWxoCawy6HQtU2lDqp915oboxXvpZ3lBdA5Llb8VexCKQZYufY8QXPyzU62Q==}
+    engines: {node: '>=18'}
 
   '@emnapi/core@2.0.0-alpha.6':
     resolution: {integrity: sha512-MNVvMV7WtEJMgqaWJMvCyupK7Oi8sZctUIgPRZTsiS3cVvefk8DXPflOU3MSBddtj/rrYHygpYgpHDgwXnI3+w==}
@@ -1131,6 +1169,10 @@ packages:
   '@oxc-project/types@0.158.0':
     resolution: {integrity: sha512-xZ66qA4WmLbTLlxH3mqMd8f9UKbaOzOT0ATwFf4DH/14pMgpUrtqtjyYzOQmgfl2a0iRAAMbQ9G1th/67jRzGw==}
 
+  '@parcel/source-map@2.1.1':
+    resolution: {integrity: sha512-Ejx1P/mj+kMjQb8/y5XxDUn4reGdr+WyKYloBljpppUy8gs42T+BNoEOuRYqDVdgPc6NxduzIDoJS9pOFfV5Ew==}
+    engines: {node: ^12.18.3 || >=14}
+
   '@parcel/watcher-android-arm64@2.6.0':
     resolution: {integrity: sha512-trgpLSCKRC/huFjXX/Smh+0sWe4+YtKfktIToiMl59ghz7z+qkH6kMvNnUbLyRs9N11t8l4svSCs1+5B3rOAhA==}
     engines: {node: '>= 10.0.0'}
@@ -1422,6 +1464,25 @@ packages:
     resolution: {integrity: sha512-SqnAJfBfDHuoUMDrhMIpkIYQiDI8mgJuQC8YcEzynbWG+eIsmuS17CgYKj69J7o/9ndEQU9lIi9nAEOYDlLVKQ==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0, npm: ^6.11.0 || ^7.5.6 || >=8.0.0, yarn: '>= 1.13.0'}
 
+  '@softarc/native-federation-orchestrator@4.10.2':
+    resolution: {integrity: sha512-Q38qg/BLZA74TcczHt6flGRYyNOxWn6hbTNHkbJNxZerRQgXujT1ZsQ51GCttxrfkQX0Cp1wWvinssrOmR9F5A==}
+    engines: {node: '>=20.6.0'}
+    peerDependencies:
+      '@softarc/native-federation': ^4.10.0
+    peerDependenciesMeta:
+      '@softarc/native-federation':
+        optional: true
+
+  '@softarc/native-federation@4.11.0':
+    resolution: {integrity: sha512-hBVOO014K6SXRH6NYpvNVLqeFpZe7OTvA6cBFPA/chLIJC+hUM5GZr7hh6D1xJNcvtnuJ8d8mEhQIurACu+iDA==}
+
+  '@softarc/sheriff-core@0.20.1':
+    resolution: {integrity: sha512-wcAAQzalyNqn0WJXPrHKwH1iiREtrSm0QRezUt+nUg/L807QHUdyoGK5moDU5fjQhOTPDp3M72xL1VhWkdxGLQ==}
+    deprecated: Renamed to @sheriff-arch/sheriff-core. Update your dependencies and imports.
+    hasBin: true
+    peerDependencies:
+      typescript: '>=4.8 <7'
+
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
@@ -1631,6 +1692,9 @@ packages:
     resolution: {integrity: sha512-Ec2Z7wpcKBiMpR7DxteoqS/sq5G5d2A4fpxzPv6+fD7xNNdrTghn7L11YwV5EN1B3i72Erc3XVT5FkWIDx90+A==}
     engines: {node: '>= 22.22'}
 
+  cjs-module-lexer@1.4.3:
+    resolution: {integrity: sha512-9z8TZaGM1pfswYeXrUpzPrkx8UnWYdhJclsiYMm6x/w5+nN+8Tf/LnAgfLGQCm59qAOxU8WwHEq2vNwF6i4j+Q==}
+
   cli-cursor@5.0.0:
     resolution: {integrity: sha512-aCj4O5wKyszjMmDT4tZj93kxyydN/K5zPWSCe6/0AV/AA1pqe5ZBIw0a2ZfPQV7lL5/yb5HsUreJ6UFAF1tEQw==}
     engines: {node: '>=18'}
@@ -1676,6 +1740,11 @@ packages:
     peerDependenciesMeta:
       supports-color:
         optional: true
+
+  detect-libc@1.0.3:
+    resolution: {integrity: sha512-pGjwhsmsp4kL2RTz08wcOlGN83otlqHeD/Z5T8GXZB+/YcpQ/dgo+lbU8ZsGxV0HIvqqxo9l7mqYwyYMD9bKDg==}
+    engines: {node: '>=0.10'}
+    hasBin: true
 
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
@@ -1731,6 +1800,15 @@ packages:
   environment@1.1.0:
     resolution: {integrity: sha512-xUtoPkMggbz0MPyPiIWr1Kp4aeWJjDZ6SMvURhimjdZgsRuDplF5/s9hcgGhyXMhs+6vpnuoiZ2kFiu3FMnS8Q==}
     engines: {node: '>=18'}
+
+  es-module-lexer@1.7.0:
+    resolution: {integrity: sha512-jEQoCwk8hyb2AZziIOLhDqpm5+2ww5uIE6lkO/6jcOCusfk6LhMHpXXfBLXTZ7Ydyt0j4VoUQv6uGNYbdW+kBA==}
+
+  es-module-lexer@2.3.2:
+    resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
+
+  es-module-shims@2.8.4:
+    resolution: {integrity: sha512-ea5srn5L89PWVad6Qle6r2kg+HvvLiL/GHqgNx06eFrkERHkrTFWaqo1w8Sd+XI3Xr0iAG5x3ZQ7mQ/hnQzNpA==}
 
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
@@ -2395,6 +2473,10 @@ packages:
       yaml:
         optional: true
 
+  watchpack@2.6.4:
+    resolution: {integrity: sha512-5H3Tce2GfzWbcr9VnSqyak2whFaONw4BdmI5BDnMXold4qSlCFd64XaMQESRh2vkDKmdUkv6rUo17UvZ9f9nXw==}
+    engines: {node: '>=10.13.0'}
+
   weak-lru-cache@1.2.3:
     resolution: {integrity: sha512-pF0uTATIDYJFeEX4GDD5zjOe2jU9EJbBRcpcGPonUcao7eSp2hl6VA0b2Ims9jisMX33x6zgnozvaBCEsXNGPw==}
 
@@ -2445,6 +2527,24 @@ snapshots:
     dependencies:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
+
+  '@angular-architects/native-federation@22.3.0(@angular/build@22.3.0(@angular/compiler-cli@22.3.2(@angular/compiler@22.3.2)(typescript@6.0.3))(@angular/compiler@22.3.2)(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(jiti@2.7.0)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@6.0.3))(chokidar@6.0.0)':
+    dependencies:
+      '@angular-devkit/architect': 0.2203.0(chokidar@6.0.0)
+      '@angular-devkit/core': 22.3.0(chokidar@6.0.0)
+      '@angular-devkit/schematics': 22.3.0(chokidar@6.0.0)
+      '@angular/build': 22.3.0(@angular/compiler-cli@22.3.2(@angular/compiler@22.3.2)(typescript@6.0.3))(@angular/compiler@22.3.2)(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(jiti@2.7.0)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(typescript@6.0.3)
+      '@chialab/esbuild-plugin-commonjs': 0.19.1
+      '@softarc/native-federation': 4.11.0
+      '@softarc/native-federation-orchestrator': 4.10.2(@softarc/native-federation@4.11.0)
+      es-module-shims: 2.8.4
+      esbuild: 0.28.2
+      jsonc-parser: 3.3.1
+      mrmime: 2.0.1
+      tinyglobby: 0.2.17
+      watchpack: 2.6.4
+    transitivePeerDependencies:
+      - chokidar
 
   '@angular-devkit/architect@0.2203.0(chokidar@6.0.0)':
     dependencies:
@@ -2690,6 +2790,30 @@ snapshots:
       '@babel/helper-validator-identifier': 8.1.5
 
   '@bufbuild/protobuf@2.17.0': {}
+
+  '@chialab/cjs-to-esm@0.19.2':
+    dependencies:
+      '@chialab/estransform': 0.20.1
+
+  '@chialab/esbuild-plugin-commonjs@0.19.1':
+    dependencies:
+      '@chialab/cjs-to-esm': 0.19.2
+      '@chialab/esbuild-rna': 0.19.3
+
+  '@chialab/esbuild-rna@0.19.3':
+    dependencies:
+      '@chialab/estransform': 0.20.1
+      '@chialab/node-resolve': 0.19.1
+
+  '@chialab/estransform@0.20.1':
+    dependencies:
+      '@parcel/source-map': 2.1.1
+      cjs-module-lexer: 1.4.3
+      es-module-lexer: 1.7.0
+      magic-string: 1.4.5
+      oxc-parser: 0.158.0
+
+  '@chialab/node-resolve@0.19.1': {}
 
   '@emnapi/core@2.0.0-alpha.6':
     dependencies:
@@ -3134,6 +3258,10 @@ snapshots:
 
   '@oxc-project/types@0.158.0': {}
 
+  '@parcel/source-map@2.1.1':
+    dependencies:
+      detect-libc: 1.0.3
+
   '@parcel/watcher-android-arm64@2.6.0':
     optional: true
 
@@ -3306,6 +3434,26 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
+  '@softarc/native-federation-orchestrator@4.10.2(@softarc/native-federation@4.11.0)':
+    dependencies:
+      semver: 7.8.6
+    optionalDependencies:
+      '@softarc/native-federation': 4.11.0
+
+  '@softarc/native-federation@4.11.0':
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@softarc/sheriff-core': 0.20.1(typescript@6.0.3)
+      chalk: 6.0.1
+      es-module-lexer: 2.3.2
+      semver: 7.8.6
+      tinyglobby: 0.2.17
+      typescript: 6.0.3
+
+  '@softarc/sheriff-core@0.20.1(typescript@6.0.3)':
+    dependencies:
+      typescript: 6.0.3
+
   '@standard-schema/spec@1.1.0': {}
 
   '@tailwindcss/node@4.3.5':
@@ -3471,6 +3619,8 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
+  cjs-module-lexer@1.4.3: {}
+
   cli-cursor@5.0.0:
     dependencies:
       restore-cursor: 5.1.0
@@ -3512,6 +3662,8 @@ snapshots:
     optionalDependencies:
       supports-color: 8.1.1
 
+  detect-libc@1.0.3: {}
+
   detect-libc@2.1.2: {}
 
   dom-serializer@3.2.0:
@@ -3550,6 +3702,12 @@ snapshots:
   entities@9.0.0: {}
 
   environment@1.1.0: {}
+
+  es-module-lexer@1.7.0: {}
+
+  es-module-lexer@2.3.2: {}
+
+  es-module-shims@2.8.4: {}
 
   esbuild@0.28.2:
     optionalDependencies:
@@ -4161,6 +4319,10 @@ snapshots:
       jiti: 2.7.0
       sass: 1.108.2
       sass-embedded: 1.108.2
+
+  watchpack@2.6.4:
+    dependencies:
+      graceful-fs: 4.2.12
 
   weak-lru-cache@1.2.3:
     optional: true

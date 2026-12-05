@@ -1,3 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* Remote elements render in light DOM and ship no CSS; generate their utilities here. */
+@source '../../mfe-remote-ng21/src';
+@source '../../mfe-remote-js/src';
