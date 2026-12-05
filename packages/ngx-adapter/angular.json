@@ -36,6 +36,37 @@
           }
         }
       }
+    },
+    "@wire/ngx-signals": {
+      "projectType": "library",
+      "root": "projects/wire/ngx-signals",
+      "sourceRoot": "projects/wire/ngx-signals",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/wire/ngx-signals/tsconfig.lib.json",
+            "outputPath": "dist/wire/ngx-signals"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "browsers": ["ChromiumHeadless"],
+            "tsConfig": "projects/wire/ngx-signals/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }

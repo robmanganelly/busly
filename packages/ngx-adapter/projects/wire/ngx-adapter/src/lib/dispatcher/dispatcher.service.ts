@@ -1,4 +1,5 @@
-import { assertInInjectionContext, inject, Injector, Service } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { assertInInjectionContext, inject, Injector, PLATFORM_ID, Service } from '@angular/core';
 import { emit } from '@wire/core';
 import { WIRE_EVENT_OPTIONS } from './token';
 import { IWireEvent, IWireEventGroup, SelfDispatchingEvents } from '../model/event';
@@ -11,14 +12,22 @@ import { IWireEvent, IWireEventGroup, SelfDispatchingEvents } from '../model/eve
 @Service()
 export class WireDispatcher {
   private readonly options = inject(WIRE_EVENT_OPTIONS);
+  /**
+   * SSR: core's registry is process-global in Node, so emitting on the server would
+   * reach other concurrent requests' listeners. Dispatch is a no-op there.
+   */
+  private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
 
   /**
    * named dispatch to keep compatibility with ngrx/signals' dispatch API
    * @param event
    * @returns
    */
-  dispatch(event: IWireEvent) {
-    return emit(event.type, event.payload, this.options);
+  dispatch(event: IWireEvent): void {
+    if (this.isServer) {
+      return;
+    }
+    emit(event.type, event.payload, this.options);
   }
 }
 

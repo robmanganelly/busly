@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { emit } from '@wire/core';
 import { type Subscription } from 'rxjs';
 import { WireEvents } from '../dispatcher/events.service';
+import { TestBed } from '@angular/core/testing';
 import { isWireDelivered, isWireEvent, markDelivered } from './delivery';
+
+/** Fresh instance per test (own bridges); `inject` needs an injection context. */
+const newEvents = () => TestBed.runInInjectionContext(() => new WireEvents());
 
 let seq = 0;
 const creator = () => {
@@ -37,7 +41,7 @@ describe('delivery mark', () => {
 
   it('marks events delivered by on and lazy, with one shared object per event', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const seen: { cohort: string; event: unknown }[] = [];
 
     subs.push(events.on(ev).subscribe((event) => seen.push({ cohort: 'on', event })));

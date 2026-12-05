@@ -48,7 +48,3 @@ export function subscribe<K = unknown>(type: string, handler: SubscriptionHandle
     }
   };
 }
-
-export function hasSubscribers(type: EventType): boolean {
-  return registry.has(type);
-}

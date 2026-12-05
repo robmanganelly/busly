@@ -1,0 +1,14 @@
+{
+  "name": "@wire/ngx-signals",
+  "version": "0.0.1",
+  "peerDependencies": {
+    "@angular/core": "^22.3.0",
+    "@ngrx/signals": "^22.0.0",
+    "@wire/ngx-adapter": "^0.0.1",
+    "rxjs": "^7.8.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

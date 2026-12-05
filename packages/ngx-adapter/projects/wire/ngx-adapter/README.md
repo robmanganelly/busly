@@ -117,14 +117,14 @@ Optional `{ injector }` when calling outside an injection context.
 ### Custom `source` (optional)
 
 ```ts
-import { provideDispatcher } from '@wire/ngx-adapter';
+import { provideWireDispatcher } from '@wire/ngx-adapter';
 
 bootstrapApplication(App, {
-  providers: [provideDispatcher({ source: 'shell' })],
+  providers: [provideWireDispatcher({ source: 'shell' })],
 });
 ```
 
-`provideDispatcher` also registers `WireDispatcher` with those options. Omit it when defaults are fine.
+`provideWireDispatcher` also registers `WireDispatcher` with those options. Omit it when defaults are fine.
 
 ## Listen
 
@@ -208,7 +208,7 @@ For Wire follow-up events, call `WireDispatcher` / `injectWireDispatch` in a `ta
 | -------------------- | --------------------------------------------------- |
 | `WireDispatcher`     | `dispatch(event)` sends the event                   |
 | `injectWireDispatch` | Self-dispatching helpers for an event group         |
-| `provideDispatcher`  | Set the `source` label (and provide the dispatcher) |
+| `provideWireDispatcher`  | Set the `source` label (and provide the dispatcher) |
 | `WireEvents`         | `on(...)` / `lazy(...)` listen Observables          |
 
 ## Out of scope

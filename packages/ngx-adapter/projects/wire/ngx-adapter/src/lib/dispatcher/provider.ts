@@ -4,12 +4,11 @@ import { WireDispatcher } from './dispatcher.service';
 import { DEFAULT_EVENT_OPTIONS, WIRE_EVENT_OPTIONS } from './token';
 
 /**
- * Provides the WireDispatcher service and the WIRE_EVENT_OPTIONS token.
- * use when you want to customize the dispatcher service
- * @param options
- * @returns
+ * Provides `WireDispatcher` with custom envelope options (e.g. `source`).
+ * Optional: `WireDispatcher` is root-injectable with defaults.
+ *
  */
-export function provideDispatcher(options: Partial<EventOptions>): Provider[] {
+export function provideWireDispatcher(options: EventOptions = {}): Provider[] {
   return [
     {
       provide: WIRE_EVENT_OPTIONS,

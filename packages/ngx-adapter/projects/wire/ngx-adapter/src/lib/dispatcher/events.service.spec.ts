@@ -2,6 +2,10 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { emit } from '@wire/core';
 import { config, map, type Subscription } from 'rxjs';
 import { WireEvents } from './events.service';
+import { TestBed } from '@angular/core/testing';
+
+/** Fresh instance per test (own bridges); `inject` needs an injection context. */
+const newEvents = () => TestBed.runInInjectionContext(() => new WireEvents());
 
 let seq = 0;
 /** Unique type per test: core registry is module-global. */
@@ -21,7 +25,7 @@ describe('WireEvents ordering (B1)', () => {
 
   it('runs on before lazy when lazy subscribed first', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
 
     subs.push(events.lazy(ev).subscribe(() => log.push('lazy')));
@@ -35,7 +39,7 @@ describe('WireEvents ordering (B1)', () => {
 
   it('runs every on before every lazy with interleaved subscriptions', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
 
     subs.push(events.on(ev).subscribe(() => log.push('on1')));
@@ -52,7 +56,7 @@ describe('WireEvents ordering (B1)', () => {
 
   it('keeps order per event across consecutive emits', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
 
     subs.push(events.lazy(ev).subscribe(({ payload }) => log.push(`lazy${payload}`)));
@@ -67,7 +71,7 @@ describe('WireEvents ordering (B1)', () => {
 
   it('lazy handler sees state written by on handler', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     let state = 0;
     let seenByEffect: number | undefined;
 
@@ -83,7 +87,7 @@ describe('WireEvents ordering (B1)', () => {
   it('delivers an event emitted from an on handler after the current lazy fan-out', async () => {
     const a = creator();
     const b = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
 
     subs.push(
@@ -105,7 +109,7 @@ describe('WireEvents ordering (B1)', () => {
   it('keeps on-before-lazy for multi-creator listeners', async () => {
     const a = creator();
     const b = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
 
     subs.push(events.lazy(a, b).subscribe(({ type }) => log.push(`lazy:${type === a.type ? 'a' : 'b'}`)));
@@ -127,7 +131,7 @@ describe('WireEvents type dedupe (B2)', () => {
 
   it('on(a, a) delivers each event once', async () => {
     const a = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     let count = 0;
 
     subs.push(events.on(a, a).subscribe(() => count++));
@@ -140,7 +144,7 @@ describe('WireEvents type dedupe (B2)', () => {
 
   it('lazy(a, a) delivers each event once', async () => {
     const a = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     let count = 0;
 
     subs.push(events.lazy(a, a).subscribe(() => count++));
@@ -154,7 +158,7 @@ describe('WireEvents type dedupe (B2)', () => {
   it('distinct creators sharing a type string deliver once', async () => {
     const a = creator();
     const twin = Object.assign((payload: number) => ({ type: a.type, payload }), { type: a.type });
-    const events = new WireEvents();
+    const events = newEvents();
     let count = 0;
 
     subs.push(events.on(a, twin).subscribe(() => count++));
@@ -168,7 +172,7 @@ describe('WireEvents type dedupe (B2)', () => {
   it('dedupe keeps the other types: on(a, b, a) gets both a and b once', async () => {
     const a = creator();
     const b = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const seen: unknown[] = [];
 
     subs.push(events.on(a, b, a).subscribe(({ payload }) => seen.push(payload)));
@@ -199,7 +203,7 @@ describe('WireEvents error isolation (R1)', () => {
 
   it('throwing on subscriber does not stop other on listeners or lazy', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
 
     subs.push(
@@ -222,7 +226,7 @@ describe('WireEvents error isolation (R1)', () => {
 
   it('throwing operator errors only its own stream; bridge keeps delivering', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
     let erroredWith: unknown;
 
@@ -252,7 +256,7 @@ describe('WireEvents error isolation (R1)', () => {
 describe('WireEvents ref-counting', () => {
   it('shares the core subscription across on and lazy, and stops after the last unsubscribe', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const log: string[] = [];
 
     const on = events.on(ev).subscribe(() => log.push('on'));
@@ -271,7 +275,7 @@ describe('WireEvents ref-counting', () => {
 
   it('reconnects when a held Observable is resubscribed', async () => {
     const ev = creator();
-    const events = new WireEvents();
+    const events = newEvents();
     const on$ = events.on(ev);
     const lazy$ = events.lazy(ev);
     const log: string[] = [];

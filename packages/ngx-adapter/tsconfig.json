@@ -4,7 +4,8 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@wire/ngx-adapter": ["./dist/wire/ngx-adapter"]
+      "@wire/ngx-adapter": ["./dist/wire/ngx-adapter"],
+      "@wire/ngx-signals": ["./dist/wire/ngx-signals"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
@@ -29,6 +30,12 @@
     },
     {
       "path": "./projects/wire/ngx-adapter/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/wire/ngx-signals/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/wire/ngx-signals/tsconfig.spec.json"
     }
   ]
 }

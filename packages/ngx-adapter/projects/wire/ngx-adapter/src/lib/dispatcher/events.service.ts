@@ -1,6 +1,7 @@
-import { Service } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { inject, PLATFORM_ID, Service } from '@angular/core';
 import { subscribe } from '@wire/core';
-import { merge, Observable, Subject } from 'rxjs';
+import { EMPTY, merge, Observable, Subject } from 'rxjs';
 import { type IWireEvent, type IWireEventCreator } from '../model/event';
 import { markDelivered } from '../model/delivery';
 
@@ -33,10 +34,14 @@ interface Bridge {
  * Per event type, `on` and `lazy` listeners share one core subscription,
  * ref-counted across both cohorts. When the last listener unsubscribes, the
  * core registration is dropped; the next subscriber registers again.
+ *
+ * SSR: on the server `on`/`lazy` return `EMPTY` and never touch core (its registry
+ * is process-global in Node, so listeners would receive other requests' events).
  */
 @Service()
 export class WireEvents {
   private readonly bridges = new Map<string, Bridge>();
+  private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
 
   on<EventCreators extends IWireEventCreator[]>(
     ...events: [...EventCreators]
@@ -59,6 +64,10 @@ export class WireEvents {
   private listen(cohort: 'on' | 'lazy', events: IWireEventCreator[]): Observable<IWireEvent> {
     if (events.length === 0) {
       throw new Error(`WireEvents.${cohort}() requires at least one event creator`);
+    }
+
+    if (this.isServer) {
+      return EMPTY;
     }
 
     const streams = [...new Set(events.map((event) => event.type))].map(
