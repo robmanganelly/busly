@@ -1,5 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { CounterStore } from './counter-store';
 import { FEDERATION } from './federation';
 
 // Each remote exposes './web-component': importing it registers its wrapper element.
@@ -13,11 +14,11 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
   template: `
     <header class="space-y-2 p-4">
       <h1 class="text-2xl font-bold">Hello, {{ title() }}</h1>
-      <p>click count {{ count() }}</p>
+      <p>click count {{ counter.count() }}</p>
       <button
         type="button"
         class="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
-        (click)="add()"
+        (click)="counter.increment()"
       >
         add +1
       </button>
@@ -33,7 +34,7 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
 })
 export class App {
   protected readonly title = signal('mfe-host-ng22');
-  protected readonly count = signal(0);
+  protected readonly counter = inject(CounterStore);
 
   constructor() {
     const { loadRemoteModule } = inject(FEDERATION);
@@ -43,9 +44,5 @@ export class App {
         console.error(`[host] failed to load ${remote}`, err),
       );
     }
-  }
-
-  protected add() {
-    this.count.update((n) => n + 1);
   }
 }

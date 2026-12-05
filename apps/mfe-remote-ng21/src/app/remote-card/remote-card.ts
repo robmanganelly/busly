@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
+import { patchState, signalState } from '@ngrx/signals';
 
 @Component({
   selector: 'app-remote-card',
@@ -6,7 +7,7 @@ import { Component, signal } from '@angular/core';
   template: `
     <div class="space-y-2 rounded-lg border border-slate-300 bg-white p-4 shadow-sm">
       <h2 class="text-lg font-semibold">Hello, mfe-remote-ng21</h2>
-      <p>click count {{ count() }}</p>
+      <p>click count {{ state.count() }}</p>
       <button
         type="button"
         class="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
@@ -19,9 +20,9 @@ import { Component, signal } from '@angular/core';
   styles: ``,
 })
 export class RemoteCard {
-  protected readonly count = signal(0);
+  protected readonly state = signalState({ count: 0 });
 
   protected add() {
-    this.count.update((n) => n + 1);
+    patchState(this.state, ({ count }) => ({ count: count + 1 }));
   }
 }
