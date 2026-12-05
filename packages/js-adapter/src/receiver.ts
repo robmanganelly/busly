@@ -28,7 +28,7 @@ export interface Receiver {
 /**
  * Runs handlers from a snapshot: added mid-delivery → wait for next event;
  * removed mid-delivery → skipped. A throwing handler is reported async
- * and never stops the others (same as RxJS `Subject.next` in ngx-adapter).
+ * and never stops the others (same as RxJS `Subject.next` in @wire/angular).
  */
 function run(handlers: Set<AnyHandler>, event: Envelope): void {
   for (const hd of [...handlers]) {
@@ -82,7 +82,7 @@ function release(type: string, bridge: Bridge): void {
  * Create as many as you like (e.g. one per component).
  *
  * Limit: the guarantee spans one copy of this module. Separately bundled copies
- * (e.g. microfrontends each shipping their own js-adapter) order independently.
+ * (e.g. microfrontends each shipping their own @wire/js) order independently.
  *
  * SSR: on the server `on`/`lazy` register nothing and return a no-op.
  */

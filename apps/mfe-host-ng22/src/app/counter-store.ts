@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { signalStore, withState } from '@ngrx/signals';
-import { WireEvents } from '@wire/ngx-adapter';
-import { on, withWireEventHandlers, withWireReducer } from '@wire/ngx-signals';
+import { WireEvents } from '@wire/angular';
+import { on, withWireEventHandlers, withWireReducer } from '@wire/ngrx';
 import { tap } from 'rxjs';
 import { counterEvents } from './counter-events';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@wire/js-adapter",
+  "name": "@wire/js",
   "version": "0.0.0",
   "type": "module",
   "main": "./dist/index.js",

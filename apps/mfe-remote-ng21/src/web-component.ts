@@ -3,7 +3,7 @@
 import { provideBrowserGlobalErrorListeners } from '@angular/core';
 import { createApplication } from '@angular/platform-browser';
 import { createCustomElement } from '@angular/elements';
-import { provideWireDispatcher } from '@wire/ngx-adapter';
+import { provideWireDispatcher } from '@wire/angular';
 import { RemoteWrapper } from './app/remote-wrapper/remote-wrapper';
 
 const TAG = 'mfe-remote-ng21';

@@ -1,6 +1,6 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideWireDispatcher } from '@wire/ngx-adapter';
+import { provideWireDispatcher } from '@wire/angular';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {

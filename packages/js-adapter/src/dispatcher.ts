@@ -3,7 +3,7 @@ import { detectServer, type EnvOptions } from "./env.js";
 
 export type DispatchOptions = EventOptions & EnvOptions;
 
-const DEFAULT_SOURCE = "wire-js-adapter";
+const DEFAULT_SOURCE = "wire-js";
 
 /**
  * Emits one event. No-op on the server.
@@ -18,7 +18,7 @@ export function dispatch(event: IWireEvent, options?: DispatchOptions): void {
 }
 
 /**
- * Creates self-dispatching events for an event group, like `injectWireDispatch` in ngx-adapter.
+ * Creates self-dispatching events for an event group, like `injectWireDispatch` in @wire/angular.
  * Methods are plain closures: safe to pass around unbound (`btn.onclick = d.reset`).
  *
  * @param events - The event group to create a dispatcher for.

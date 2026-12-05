@@ -1,8 +1,8 @@
 # ngx-adapter (workspace)
 
-Angular workspace that builds `@wire/ngx-adapter`.
+Angular workspace that builds `@wire/angular` and `@wire/ngrx`.
 
-**Library docs:** [`packages/wire-docs/packages/ngx-adapter.md`](../wire-docs/packages/ngx-adapter.md) and [`packages/wire-docs/packages/ngx-signals.md`](../wire-docs/packages/ngx-signals.md).
+**Library docs:** [`packages/wire-docs/packages/angular.md`](../wire-docs/packages/angular.md) and [`packages/wire-docs/packages/ngrx.md`](../wire-docs/packages/ngrx.md).
 
 ```bash
 pnpm lint

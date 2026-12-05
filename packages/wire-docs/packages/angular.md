@@ -1,4 +1,4 @@
-# `@wire/ngx-adapter`
+# `@wire/angular`
 
 > Angular adapter for the Wire event bus (`@wire/core`).
 
@@ -14,14 +14,14 @@ Same origin is trusted. Any script on your origin can send Wire events, just as 
 
 ## The adapter
 
-`@wire/ngx-adapter` is an ergonomic Angular wrapper around `@wire/core`, for Angular 22. It exposes the bus as injectable services so components and other Angular code can send and receive events without talking to the bus directly.
+`@wire/angular` is an ergonomic Angular wrapper around `@wire/core`, for Angular 22. It exposes the bus as injectable services so components and other Angular code can send and receive events without talking to the bus directly.
 
-It is designed to sit comfortably next to NgRx, including NgRx Signals, but it does not depend on NgRx. You can use the adapter on its own. For SignalStore integration, use [`@wire/ngx-signals`](#signalstore-integration).
+It is designed to sit comfortably next to NgRx, including NgRx Signals, but it does not depend on NgRx. You can use the adapter on its own. For SignalStore integration, use [`@wire/ngrx`](#signalstore-integration).
 
 ## Install
 
 ```bash
-pnpm add @wire/ngx-adapter @wire/core
+pnpm add @wire/angular @wire/core
 ```
 
 Peers: `@angular/core`, `@angular/common`, `@wire/core`.
@@ -77,13 +77,13 @@ Creators are structured-clone friendly values: `{ type, payload }`. Payloads **m
 
 ## Emit
 
-`WireDispatcher` and default options are root-injectable. No provider setup is required for the default `source: 'wire-ngx-adapter'`.
+`WireDispatcher` and default options are root-injectable. No provider setup is required for the default `source: 'wire-angular'`.
 
 ### `WireDispatcher`
 
 ```ts
 import { inject, Component } from '@angular/core';
-import { WireDispatcher } from '@wire/ngx-adapter';
+import { WireDispatcher } from '@wire/angular';
 import { counterPageEvents } from './counter.events';
 
 @Component({...})
@@ -105,7 +105,7 @@ export class Counter {
 Like NgRx `injectDispatch`:
 
 ```ts
-import { injectWireDispatch } from '@wire/ngx-adapter';
+import { injectWireDispatch } from '@wire/angular';
 import { counterPageEvents } from './counter.events';
 
 const dispatch = injectWireDispatch(counterPageEvents);
@@ -119,7 +119,7 @@ Optional `{ injector }` when calling outside an injection context.
 ### Custom `source` (optional)
 
 ```ts
-import { provideWireDispatcher } from '@wire/ngx-adapter';
+import { provideWireDispatcher } from '@wire/angular';
 
 bootstrapApplication(App, {
   providers: [provideWireDispatcher({ source: 'shell' })],
@@ -133,7 +133,7 @@ bootstrapApplication(App, {
 ```ts
 import { inject, Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { WireEvents } from '@wire/ngx-adapter';
+import { WireEvents } from '@wire/angular';
 import { counterPageEvents } from './counter.events';
 
 @Component({...})
@@ -187,13 +187,13 @@ A receiver only sees what the sender put in the payload, copied at the moment of
 
 ## SignalStore integration
 
-Use [`@wire/ngx-signals`](/packages/ngx-signals). It mirrors NgRx's `withReducer`, `on` and `withEventHandlers` on the Wire bus, without depending on `@ngrx/signals/events`:
+Use [`@wire/ngrx`](/packages/ngrx). It mirrors NgRx's `withReducer`, `on` and `withEventHandlers` on the Wire bus, without depending on `@ngrx/signals/events`:
 
 ```ts
 import { inject } from '@angular/core';
 import { signalStore, withState } from '@ngrx/signals';
-import { WireEvents } from '@wire/ngx-adapter';
-import { on, withWireEventHandlers, withWireReducer } from '@wire/ngx-signals';
+import { WireEvents } from '@wire/angular';
+import { on, withWireEventHandlers, withWireReducer } from '@wire/ngrx';
 import { map, switchMap } from 'rxjs';
 import { counterPageEvents } from './counter.events';
 
@@ -214,7 +214,7 @@ export const CounterStore = signalStore(
 - `withReducer` only listens to NgRx `ReducerEvents`. It never sees Wire events.
 - `withEventHandlers` dispatches to the NgRx bus every value your handler emits that looks like an event, unless it carries an internal NgRx tag. Wire events don't carry that tag, so a handler that passes a Wire event through (`events.on(x).pipe(tap(...))`) re-dispatches every Wire event into NgRx. If both buses use the same event types, NgRx reducers run twice, and a handler that forwards NgRx events to Wire can loop.
 
-`@wire/ngx-signals` uses its own delivery mark (`isWireDelivered`) to tell a passed-through event from a new one, and dispatches new events on Wire only.
+`@wire/ngrx` uses its own delivery mark (`isWireDelivered`) to tell a passed-through event from a new one, and dispatches new events on Wire only.
 
 ## Server-side rendering
 
@@ -273,7 +273,7 @@ Event types (`IWireEvent`, `IWireEventCreator`, `IWireEventGroup`, `SelfDispatch
 
 This package sends and receives events. It does not store state.
 
-NgRx Signals features are not included here. They live in [`@wire/ngx-signals`](/packages/ngx-signals).
+NgRx Signals features are not included here. They live in [`@wire/ngrx`](/packages/ngrx).
 
 `on` and `lazy` will not grow a listen-all form. You always name the events you want to hear.
 
@@ -283,4 +283,4 @@ Parent scopes are left out too. The main use case is events that arrive from oth
 
 - [`@wire/core`](/packages/core) — the event bus (peer dependency)
 - [`@wire/events`](/packages/events) — `eventGroup` / `type` creators (NgRx-shaped, small bundle)
-- [`@wire/ngx-signals`](/packages/ngx-signals) — SignalStore features: `withWireReducer`, `on`, `withWireEventHandlers`
+- [`@wire/ngrx`](/packages/ngrx) — SignalStore features: `withWireReducer`, `on`, `withWireEventHandlers`

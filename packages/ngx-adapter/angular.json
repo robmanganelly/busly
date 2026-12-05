@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "@wire/ngx-adapter": {
+    "@wire/angular": {
       "projectType": "library",
       "root": "projects/wire/ngx-adapter",
       "sourceRoot": "projects/wire/ngx-adapter",
@@ -16,7 +16,7 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/wire/ngx-adapter/tsconfig.lib.json",
-            "outputPath": "dist/wire/ngx-adapter"
+            "outputPath": "dist/wire/angular"
           },
           "configurations": {
             "production": {},
@@ -37,7 +37,7 @@
         }
       }
     },
-    "@wire/ngx-signals": {
+    "@wire/ngrx": {
       "projectType": "library",
       "root": "projects/wire/ngx-signals",
       "sourceRoot": "projects/wire/ngx-signals",
@@ -47,7 +47,7 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/wire/ngx-signals/tsconfig.lib.json",
-            "outputPath": "dist/wire/ngx-signals"
+            "outputPath": "dist/wire/ngrx"
           },
           "configurations": {
             "production": {},

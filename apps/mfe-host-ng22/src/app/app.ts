@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { injectWireDispatch } from '@wire/ngx-adapter';
+import { injectWireDispatch } from '@wire/angular';
 import { counterEvents } from './counter-events';
 import { CounterStore } from './counter-store';
 import { IntraAppCard } from './intra-app-card/intra-app-card';

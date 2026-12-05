@@ -20,9 +20,9 @@ export default defineConfig({
         items: [
           { text: '@wire/core', link: '/packages/core' },
           { text: '@wire/events', link: '/packages/events' },
-          { text: '@wire/js-adapter', link: '/packages/js-adapter' },
-          { text: '@wire/ngx-adapter', link: '/packages/ngx-adapter' },
-          { text: '@wire/ngx-signals', link: '/packages/ngx-signals' },
+          { text: '@wire/js', link: '/packages/js' },
+          { text: '@wire/angular', link: '/packages/angular' },
+          { text: '@wire/ngrx', link: '/packages/ngrx' },
         ],
       },
     ],

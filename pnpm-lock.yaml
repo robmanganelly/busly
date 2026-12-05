@@ -221,18 +221,18 @@ importers:
       '@ngrx/signals':
         specifier: ^22.0.1
         version: 22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@wire/angular':
+        specifier: file:../../packages/ngx-adapter/dist/wire/angular
+        version: file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)
       '@wire/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@wire/events':
         specifier: workspace:*
         version: link:../../packages/events
-      '@wire/ngx-adapter':
-        specifier: file:../../packages/ngx-adapter/dist/wire/ngx-adapter
-        version: file:packages/ngx-adapter/dist/wire/ngx-adapter(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)
-      '@wire/ngx-signals':
-        specifier: file:../../packages/ngx-adapter/dist/wire/ngx-signals
-        version: file:packages/ngx-adapter/dist/wire/ngx-signals(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@wire/core@packages+core)(@wire/ngx-adapter@file:packages/ngx-adapter/dist/wire/ngx-adapter(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core))(rxjs@7.8.2)
+      '@wire/ngrx':
+        specifier: file:../../packages/ngx-adapter/dist/wire/ngrx
+        version: file:packages/ngx-adapter/dist/wire/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core))(@wire/core@packages+core)(rxjs@7.8.2)
       es-module-shims:
         specifier: ^2.8.0
         version: 2.8.4
@@ -279,7 +279,7 @@ importers:
       '@wire/events':
         specifier: workspace:*
         version: link:../../packages/events
-      '@wire/js-adapter':
+      '@wire/js':
         specifier: workspace:*
         version: link:../../packages/js-adapter
     devDependencies:
@@ -319,15 +319,15 @@ importers:
       '@angular/router':
         specifier: ~22.1.8
         version: 22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@wire/angular':
+        specifier: file:../../packages/ngx-adapter/dist/wire/angular
+        version: file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@wire/core@packages+core)
       '@wire/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@wire/events':
         specifier: workspace:*
         version: link:../../packages/events
-      '@wire/ngx-adapter':
-        specifier: file:../../packages/ngx-adapter/dist/wire/ngx-adapter
-        version: file:packages/ngx-adapter/dist/wire/ngx-adapter(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@wire/core@packages+core)
       es-module-shims:
         specifier: ^2.8.0
         version: 2.8.4
@@ -3222,20 +3222,20 @@ packages:
   '@vueuse/shared@12.8.2':
     resolution: {integrity: sha512-dznP38YzxZoNloI0qpEfpkms8knDtaoQ6Y/sfS0L7Yki4zh40LFHEhur0odJC6xTHG5dxWVPiUWBXn+wCG2s5w==}
 
-  '@wire/ngx-adapter@file:packages/ngx-adapter/dist/wire/ngx-adapter':
-    resolution: {directory: packages/ngx-adapter/dist/wire/ngx-adapter, type: directory}
+  '@wire/angular@file:packages/ngx-adapter/dist/wire/angular':
+    resolution: {directory: packages/ngx-adapter/dist/wire/angular, type: directory}
     peerDependencies:
       '@angular/common': ^22.3.0
       '@angular/core': ^22.3.0
       '@wire/core': ^0.0.0
 
-  '@wire/ngx-signals@file:packages/ngx-adapter/dist/wire/ngx-signals':
-    resolution: {directory: packages/ngx-adapter/dist/wire/ngx-signals, type: directory}
+  '@wire/ngrx@file:packages/ngx-adapter/dist/wire/ngrx':
+    resolution: {directory: packages/ngx-adapter/dist/wire/ngrx, type: directory}
     peerDependencies:
       '@angular/core': ^22.3.0
       '@ngrx/signals': ^22.0.0
+      '@wire/angular': ^0.0.1
       '@wire/core': ^0.0.0
-      '@wire/ngx-adapter': ^0.0.1
       rxjs: ^7.8.0
 
   '@yuku-toolchain/darwin-arm64@0.27.0':
@@ -7359,24 +7359,24 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@wire/ngx-adapter@file:packages/ngx-adapter/dist/wire/ngx-adapter(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@wire/core@packages+core)':
+  '@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@wire/core@packages+core)':
     dependencies:
       '@angular/common': 22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)
       '@wire/core': link:packages/core
 
-  '@wire/ngx-adapter@file:packages/ngx-adapter/dist/wire/ngx-adapter(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)':
+  '@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)':
     dependencies:
       '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
       '@wire/core': link:packages/core
 
-  '@wire/ngx-signals@file:packages/ngx-adapter/dist/wire/ngx-signals(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@wire/core@packages+core)(@wire/ngx-adapter@file:packages/ngx-adapter/dist/wire/ngx-adapter(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core))(rxjs@7.8.2)':
+  '@wire/ngrx@file:packages/ngx-adapter/dist/wire/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core))(@wire/core@packages+core)(rxjs@7.8.2)':
     dependencies:
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
       '@ngrx/signals': 22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@wire/angular': file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)
       '@wire/core': link:packages/core
-      '@wire/ngx-adapter': file:packages/ngx-adapter/dist/wire/ngx-adapter(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)
       rxjs: 7.8.2
 
   '@yuku-toolchain/darwin-arm64@0.27.0':

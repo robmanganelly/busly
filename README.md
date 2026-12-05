@@ -6,9 +6,9 @@ Framework-agnostic event bus for microfrontends and multi-tab coordination using
 
 - `@wire/core` — pure JS event bus + envelope schemas
 - `@wire/events` — `eventGroup` / `type` event creators, NgRx-shaped
-- `@wire/js-adapter` — vanilla JS adapter
-- `@wire/ngx-adapter` — Angular adapter
-- `@wire/ngx-signals` — NgRx SignalStore features on Wire (`withWireReducer`, `on`, `withWireEventHandlers`)
+- `@wire/js` — vanilla JS adapter
+- `@wire/angular` — Angular adapter
+- `@wire/ngrx` — NgRx SignalStore features on Wire (`withWireReducer`, `on`, `withWireEventHandlers`)
 
 ## How delivery works
 
@@ -33,7 +33,7 @@ Core keeps listeners in one registry per JavaScript process. On a Node server th
 
 Rule: **Wire never emits or listens on the server.**
 
-- `@wire/ngx-adapter` disables itself on the server.
+- `@wire/angular` disables itself on the server.
 - Every framework adapter must do the same. React: `useEffect` and event handlers never run on the server, but render bodies, server components and server actions do, so the adapter guards `dispatch` and subscriptions itself.
 - Using core directly in server code: guard it yourself.
 - Users dispatch from browser-only code. State the server HTML needs comes from the app's own data, not from Wire events. Hydration needs nothing special.

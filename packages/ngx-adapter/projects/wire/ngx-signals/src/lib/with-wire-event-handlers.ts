@@ -11,7 +11,7 @@ import {
   type WritableStateSource,
 } from '@ngrx/signals';
 import { isWireEvent } from '@wire/core';
-import { isWireDelivered, WireDispatcher } from '@wire/ngx-adapter';
+import { isWireDelivered, WireDispatcher } from '@wire/angular';
 import { type Observable, tap } from 'rxjs';
 
 type HandlersStore<Input extends SignalStoreFeatureResult> = Prettify<

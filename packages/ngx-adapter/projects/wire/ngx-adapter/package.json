@@ -1,5 +1,5 @@
 {
-  "name": "@wire/ngx-adapter",
+  "name": "@wire/angular",
   "version": "0.0.1",
   "peerDependencies": {
     "@angular/common": "^22.3.0",

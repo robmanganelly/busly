@@ -1,4 +1,4 @@
-# `@wire/js-adapter`
+# `@wire/js`
 
 > Framework-agnostic adapter for the Wire event bus (`@wire/core`).
 
@@ -14,19 +14,19 @@ Same origin is trusted. Any script on your origin can send Wire events, just as 
 
 ## The adapter
 
-`@wire/js-adapter` is an ergonomic wrapper around `@wire/core` for plain JavaScript and TypeScript. It has no framework dependency, so it works in vanilla code, React, Vue, Svelte, Solid, Web Components, or workers.
+`@wire/js` is an ergonomic wrapper around `@wire/core` for plain JavaScript and TypeScript. It has no framework dependency, so it works in vanilla code, React, Vue, Svelte, Solid, Web Components, or workers.
 
 It gives you two things on top of core:
 
 - **Self-dispatching event groups**, so sending an event is a typed function call.
 - **Receivers with two timing cohorts**, `on` and `lazy`, with a guaranteed order between them and scoped cleanup.
 
-The API mirrors [`@wire/ngx-adapter`](/packages/ngx-adapter), without DI or RxJS. Handlers are plain callbacks, and every subscription returns a function that removes it.
+The API mirrors [`@wire/angular`](/packages/angular), without DI or RxJS. Handlers are plain callbacks, and every subscription returns a function that removes it.
 
 ## Install
 
 ```bash
-pnpm add @wire/js-adapter @wire/core
+pnpm add @wire/js @wire/core
 ```
 
 Dependencies: `@wire/core`.
@@ -53,7 +53,7 @@ The structural types (`IWireEvent`, `IWireEventCreator`, `IWireEventGroup`, `Sel
 
 ## Mental model
 
-| Concern                     | Wire js-adapter                     | Wire ngx-adapter                                 |
+| Concern                     | @wire/js                            | @wire/angular                                    |
 | --------------------------- | ----------------------------------- | ------------------------------------------------ |
 | Emit                        | `createDispatcher` / `dispatch`     | `injectWireDispatch` / `WireDispatcher.dispatch` |
 | Listen (state / immediate)  | `receiver.on(...)`                  | `WireEvents.on(...)`                             |
@@ -87,7 +87,7 @@ Creators return plain values: `{ type, payload }`. Payloads **must** be structur
 Like NgRx `injectDispatch`, without the injector:
 
 ```ts
-import { createDispatcher } from '@wire/js-adapter';
+import { createDispatcher } from '@wire/js';
 import { counterPageEvents } from './counter.events';
 
 const dispatch = createDispatcher(counterPageEvents);
@@ -106,7 +106,7 @@ button.addEventListener('click', () => increment());
 ### `dispatch` (single event)
 
 ```ts
-import { dispatch } from '@wire/js-adapter';
+import { dispatch } from '@wire/js';
 
 dispatch(counterPageEvents.set(42));
 ```
@@ -121,12 +121,12 @@ const dispatch = createDispatcher(counterPageEvents, { source: 'shell' });
 dispatch(counterPageEvents.set(42), { source: 'shell' });
 ```
 
-When omitted, `source` is `'wire-js-adapter'`.
+When omitted, `source` is `'wire-js'`.
 
 ## Listen
 
 ```ts
-import { createReceiver } from '@wire/js-adapter';
+import { createReceiver } from '@wire/js';
 import { counterPageEvents } from './counter.events';
 
 const receiver = createReceiver();
@@ -228,7 +228,7 @@ A handler added while an event is being delivered waits for the next event. A ha
 
 The guarantee does not cover asynchronous work. If an `on` handler writes state after a `fetch` or a `setTimeout`, `lazy` handlers run first. Keep `on` for synchronous state updates.
 
-The order holds within one copy of this package. Microfrontends that each bundle their own `@wire/js-adapter` order their handlers independently. Share one copy (for example through import maps or module federation) when the order must hold across them.
+The order holds within one copy of this package. Microfrontends that each bundle their own `@wire/js` order their handlers independently. Share one copy (for example through import maps or module federation) when the order must hold across them.
 
 ### What a receiver sees
 
@@ -284,4 +284,4 @@ There are no framework bindings (hooks, composables, stores). The callback API i
 
 - [`@wire/core`](/packages/core) — the event bus
 - [`@wire/events`](/packages/events) — `eventGroup` / `type` creators (NgRx-shaped, small bundle)
-- [`@wire/ngx-adapter`](/packages/ngx-adapter) — the Angular adapter, with the same `on` / `lazy` model
+- [`@wire/angular`](/packages/angular) — the Angular adapter, with the same `on` / `lazy` model

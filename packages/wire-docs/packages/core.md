@@ -32,7 +32,7 @@ off();
 
 Core keeps one listener registry per JavaScript process. A Node server renders many requests in one process, so an event emitted while rendering one request would reach listeners of the others. Node also has `BroadcastChannel`, so events would also reach other worker threads.
 
-[`@wire/ngx-adapter`](/packages/ngx-adapter) already disables itself on the server, and every framework adapter must do the same. If you use core directly, only call `emit` and `subscribe` from code that runs in the browser.
+[`@wire/angular`](/packages/angular) already disables itself on the server, and every framework adapter must do the same. If you use core directly, only call `emit` and `subscribe` from code that runs in the browser.
 
 SSR support is on the roadmap, in triage.
 

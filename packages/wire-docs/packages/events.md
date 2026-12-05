@@ -27,7 +27,7 @@ export const counterPageEvents = eventGroup({
 
 `counterPageEvents.set(42)` returns `{ type: '[Counter Page] set', payload: 42 }`. `counterPageEvents.set.type` is `'[Counter Page] set'`.
 
-Creators are interchangeable with `@ngrx/signals/events` creators. [`@wire/js-adapter`](/packages/js-adapter) and [`@wire/ngx-adapter`](/packages/ngx-adapter) match by shape.
+Creators are interchangeable with `@ngrx/signals/events` creators. [`@wire/js`](/packages/js) and [`@wire/angular`](/packages/angular) match by shape.
 
 ## Public API
 

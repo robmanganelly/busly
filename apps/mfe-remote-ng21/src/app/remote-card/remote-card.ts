@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { injectWireDispatch, WireEvents } from '@wire/ngx-adapter';
+import { injectWireDispatch, WireEvents } from '@wire/angular';
 import { counterEvents } from '../counter-events';
 
 @Component({

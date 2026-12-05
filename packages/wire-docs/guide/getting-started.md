@@ -8,23 +8,23 @@ Wire is a framework-agnostic event bus for microfrontends and multi-tab coordina
 | --- | --- |
 | `@wire/core` | Pure JS event bus and envelope schemas. |
 | `@wire/events` | `eventGroup` / `type` event creators, NgRx-shaped. |
-| `@wire/js-adapter` | Vanilla JS adapter. |
-| `@wire/ngx-adapter` | Angular adapter. |
-| `@wire/ngx-signals` | NgRx SignalStore features on Wire (`withWireReducer`, `on`, `withWireEventHandlers`). |
+| `@wire/js` | Vanilla JS adapter. |
+| `@wire/angular` | Angular adapter. |
+| `@wire/ngrx` | NgRx SignalStore features on Wire (`withWireReducer`, `on`, `withWireEventHandlers`). |
 
 ## Install
 
 Plain JavaScript or TypeScript:
 
 ```bash
-pnpm add @wire/js-adapter @wire/core @wire/events
+pnpm add @wire/js @wire/core @wire/events
 ```
 
 ## Send and receive
 
 ```ts
 import { eventGroup, type } from '@wire/events';
-import { createDispatcher, createReceiver } from '@wire/js-adapter';
+import { createDispatcher, createReceiver } from '@wire/js';
 
 export const counterPageEvents = eventGroup({
   source: 'Counter Page',
@@ -51,6 +51,6 @@ const off = receiver.on(counterPageEvents.set, ({ payload }) => {
 
 - [`@wire/core`](/packages/core)
 - [`@wire/events`](/packages/events)
-- [`@wire/js-adapter`](/packages/js-adapter)
-- [`@wire/ngx-adapter`](/packages/ngx-adapter)
-- [`@wire/ngx-signals`](/packages/ngx-signals)
+- [`@wire/js`](/packages/js)
+- [`@wire/angular`](/packages/angular)
+- [`@wire/ngrx`](/packages/ngrx)

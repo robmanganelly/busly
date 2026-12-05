@@ -33,7 +33,7 @@ test("self-dispatching group delivers typed payload plus envelope meta", async (
   expect(got).toEqual([[5, "tab-a"]]);
 });
 
-test("source defaults to wire-js-adapter", async () => {
+test("source defaults to wire-js", async () => {
   const a = creator<number>(uid("a"));
   const got: string[] = [];
   rx().on(a, (e) => got.push(e.source));
@@ -41,7 +41,7 @@ test("source defaults to wire-js-adapter", async () => {
   dispatch(a(1));
   createDispatcher({ a }).a(2);
   await flush();
-  expect(got).toEqual(["wire-js-adapter", "wire-js-adapter"]);
+  expect(got).toEqual(["wire-js", "wire-js"]);
 });
 
 test("every on handler runs before any lazy handler, regardless of subscription order", async () => {

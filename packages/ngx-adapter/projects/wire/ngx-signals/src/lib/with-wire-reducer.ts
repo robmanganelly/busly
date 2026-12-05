@@ -8,7 +8,7 @@ import {
   type,
 } from '@ngrx/signals';
 import { type IWireEventCreator } from '@wire/core';
-import { WireEvents } from '@wire/ngx-adapter';
+import { WireEvents } from '@wire/angular';
 import { tap } from 'rxjs';
 import { type CaseReducerResult } from './case-reducer';
 import { withWireEventHandlers } from './with-wire-event-handlers';

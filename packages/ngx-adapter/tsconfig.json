@@ -4,8 +4,8 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@wire/ngx-adapter": ["./dist/wire/ngx-adapter"],
-      "@wire/ngx-signals": ["./dist/wire/ngx-signals"]
+      "@wire/angular": ["./dist/wire/angular"],
+      "@wire/ngrx": ["./dist/wire/ngrx"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

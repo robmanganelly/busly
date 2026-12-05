@@ -1,22 +1,22 @@
-# `@wire/ngx-signals`
+# `@wire/ngrx`
 
 > NgRx SignalStore features for the Wire bus. Mirrors `withReducer` / `on` / `withEventHandlers` from `@ngrx/signals/events`, without depending on it.
 
 ## Install
 
 ```bash
-pnpm add @wire/ngx-signals @wire/ngx-adapter @wire/core @ngrx/signals
+pnpm add @wire/ngrx @wire/angular @wire/core @ngrx/signals
 ```
 
-Peers: `@angular/core`, `@ngrx/signals` (core entry only, not `/events`), [`@wire/ngx-adapter`](/packages/ngx-adapter), `rxjs`.
+Peers: `@angular/core`, `@ngrx/signals` (core entry only, not `/events`), [`@wire/angular`](/packages/angular), `rxjs`.
 
 ## Use
 
 ```ts
 import { inject } from '@angular/core';
 import { signalStore, withState } from '@ngrx/signals';
-import { WireEvents } from '@wire/ngx-adapter';
-import { on, withWireEventHandlers, withWireReducer } from '@wire/ngx-signals';
+import { WireEvents } from '@wire/angular';
+import { on, withWireEventHandlers, withWireReducer } from '@wire/ngrx';
 import { map, switchMap } from 'rxjs';
 import { counterEvents } from './counter.events';
 
@@ -48,7 +48,7 @@ export const CounterStore = signalStore(
 
 ## vs NgRx
 
-| NgRx `@ngrx/signals/events` | `@wire/ngx-signals` |
+| NgRx `@ngrx/signals/events` | `@wire/ngrx` |
 | --- | --- |
 | `withReducer(on(...))` | `withWireReducer(on(...))` |
 | `on(...)`, listen-all with no creators | `on(...)`, ≥1 creator required |

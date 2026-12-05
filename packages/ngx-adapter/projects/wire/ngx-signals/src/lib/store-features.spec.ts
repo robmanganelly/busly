@@ -3,7 +3,7 @@ import { createEnvironmentInjector, EnvironmentInjector, inject } from '@angular
 import { TestBed } from '@angular/core/testing';
 import { signalStore, withState } from '@ngrx/signals';
 import { emit } from '@wire/core';
-import { WireEvents } from '@wire/ngx-adapter';
+import { WireEvents } from '@wire/angular';
 import { config, filter, map, type Subscription, tap } from 'rxjs';
 import { on } from './case-reducer';
 import { withWireEventHandlers } from './with-wire-event-handlers';

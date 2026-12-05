@@ -8,12 +8,12 @@
     "build:adapter": {
       "dependsOn": ["^build"],
       "inputs": ["projects/wire/ngx-adapter/**", "!projects/wire/ngx-adapter/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
-      "outputs": ["dist/wire/ngx-adapter/**"]
+      "outputs": ["dist/wire/angular/**"]
     },
     "build:signals": {
       "dependsOn": ["build:adapter"],
       "inputs": ["projects/wire/ngx-signals/**", "!projects/wire/ngx-signals/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
-      "outputs": ["dist/wire/ngx-signals/**"]
+      "outputs": ["dist/wire/ngrx/**"]
     },
     "test": {
       "dependsOn": ["test:adapter", "test:signals"]

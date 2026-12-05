@@ -36,7 +36,7 @@ describe('WireDispatcher', () => {
     await flush();
 
     expect(rec.seen).toHaveLength(1);
-    expect(rec.seen[0]).toMatchObject({ type: ev.set.type, payload: 5, source: 'wire-ngx-adapter' });
+    expect(rec.seen[0]).toMatchObject({ type: ev.set.type, payload: 5, source: 'wire-angular' });
   });
 
   it('throws synchronously for non-cloneable payloads', () => {
@@ -72,7 +72,7 @@ describe('provideWireDispatcher', () => {
     dispatcherWith(provideWireDispatcher()).dispatch(ev.set(1));
     await flush();
 
-    expect(rec.seen[0].source).toBe('wire-ngx-adapter');
+    expect(rec.seen[0].source).toBe('wire-angular');
   });
 
   it('scopes the override to its injector', async () => {
@@ -84,7 +84,7 @@ describe('provideWireDispatcher', () => {
     TestBed.inject(WireDispatcher).dispatch(ev.set(2));
     await flush();
 
-    expect(rec.seen.map((e) => e.source)).toEqual(['child', 'wire-ngx-adapter']);
+    expect(rec.seen.map((e) => e.source)).toEqual(['child', 'wire-angular']);
   });
 });
 

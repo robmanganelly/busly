@@ -15,6 +15,6 @@
   "dependencies": {
     "@wire/core": "workspace:*",
     "@wire/events": "workspace:*",
-    "@wire/js-adapter": "workspace:*"
+    "@wire/js": "workspace:*"
   }
 }
