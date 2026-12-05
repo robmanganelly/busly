@@ -2,6 +2,7 @@ import { Service } from '@angular/core';
 import { subscribe } from '@wire/core';
 import { merge, Observable, Subject } from 'rxjs';
 import { type IWireEvent, type IWireEventCreator } from '../model/event';
+import { markDelivered } from '../model/delivery';
 
 /**
  * Per event type: one core subscription feeding both cohorts in a fixed order.
@@ -89,7 +90,8 @@ export class WireEvents {
 
         if (refCount++ === 0) {
           off = subscribe(type, (envelope) => {
-            const event = envelope as IWireEvent;
+            // One marked copy per event, shared by both cohorts (see `isWireDelivered`).
+            const event = markDelivered(envelope as IWireEvent);
             // Order is the guarantee: all `on` listeners, then all `lazy` listeners.
             // `Subject.next` never throws (RxJS 7 reports consumer errors async and
             // routes operator errors to `error`), so a failing `on` listener cannot

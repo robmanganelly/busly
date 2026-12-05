@@ -1,4 +1,5 @@
-const CHANNEL_NAME = "wire";
+
+const CHANNEL_NAME = "@wire/core";
 
 let channel: BroadcastChannel | null | undefined;
 

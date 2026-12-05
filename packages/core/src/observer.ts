@@ -1,5 +1,5 @@
 import { getChannel } from "./channel.js";
-import { ENVELOPE_VERSION, type Envelope } from "./schema.js";
+import { isEnvelope, type Envelope } from "./schema.js";
 
 type EventType = string;
 export type SubscriptionHandler<K = unknown> = (event: Envelope<K>) => void;
@@ -20,11 +20,9 @@ export function dispatch(envelope: Envelope): void {
 function activateChannel(): void {
   if (activeChannel) return;
   activeChannel = getChannel();
-  activeChannel?.addEventListener("message", (ev: MessageEvent<Envelope>) => {
-    // silently ignore incompatible envelopes,
-    // keep ? in case the envelope is corrupted
-    // just care about v in this layer, other layers can handle more granular checks
-    if (ev.data?.v === ENVELOPE_VERSION) dispatch(ev.data);
+  activeChannel?.addEventListener("message", (ev: MessageEvent<unknown>) => {
+    // silently ignore anything that is not a well-formed envelope of this version
+    if (isEnvelope(ev.data)) dispatch(ev.data);
   });
 }
 
