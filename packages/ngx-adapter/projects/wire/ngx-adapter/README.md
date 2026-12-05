@@ -1,8 +1,20 @@
 # `@wire/ngx-adapter`
 
-Angular adapter for the Wire event bus (`@wire/core`). Same-origin microfrontends and multi-tab apps can emit and listen with an API close to `@ngrx/signals/events`, without coupling Wire to SignalStore.
+> Angular adapter for the Wire event bus (`@wire/core`).
 
-This package is intentionally low-level: **dispatch + listen services only**. It does not ship SignalStore features (`withReducer` / `withEventHandlers` clones). Compose those from `@ngrx/signals` yourself when you want store integration.
+## Wire Event Bus
+
+Wire lets you share state across same-origin browsing contexts: microfrontends written in different frameworks, the same framework at different versions, or separate tabs. You can also listen inside a single app, so you are not limited to that cross-context case.
+
+It cannot reach another origin. A page on a different origin cannot send or receive these events.
+
+Payloads must be serializable and clonable. Do not pass functions or other values that cannot be cloned.
+
+## The adapter
+
+`@wire/ngx-adapter` is an ergonomic Angular wrapper around `@wire/core`, for Angular 22. It exposes the bus as injectable services so components and other Angular code can send and receive events without talking to the bus directly.
+
+It is designed to sit comfortably next to NgRx, including NgRx Signals, but it does not depend on NgRx. You can use the adapter on its own.
 
 ## Install
 
@@ -12,7 +24,19 @@ pnpm add @wire/ngx-adapter @wire/core
 
 Peers: `@angular/core`, `@angular/common`, `@wire/core`.
 
-Event creators usually come from `@wire/events` (or any object with the same shape as NgRx Signals event creators: a function plus a `.type` string).
+## Event Creators
+
+All the adapter needs is this signature:
+
+```ts
+type EventCreator = ((payload: any) => { type: string; payload: unknown }) & {
+  type: string;
+};
+```
+
+`@wire/events` and `@ngrx/signals/events` both produce that shape, so the two are interchangeable. If the app already uses NgRx Signals events, keep those creators. Use `@wire/events` when NgRx is not part of the app. You can also write your own creators, as long as they match the signature.
+
+`@wire/events` has no dependencies. Bringing it in costs about 200 bytes, minified and gzipped.
 
 ```bash
 pnpm add @wire/events
@@ -20,20 +44,17 @@ pnpm add @wire/events
 
 ## Mental model
 
-| Concern | Wire | NgRx Signals Events |
-|--------|------|---------------------|
-| Transport | `@wire/core` (BroadcastChannel + local delivery) | In-process Subjects |
-| Emit | `WireDispatcher.dispatch` / `injectWireDispatch` | `Dispatcher` / `injectDispatch` |
-| Listen (state / immediate) | `WireEvents.on(...)` | `ReducerEvents.on(...)` |
-| Listen (effects / deferred) | `WireEvents.lazy(...)` | `Events.on(...)` |
-| Timing split | **Two methods on one service** | **Two services** |
+The API stays close to `@ngrx/signals` so the two can be used together with little translation. The table is the map.
 
-NgRx feeds reducers synchronously, then effects on `queueScheduler`. Wire keeps one root `WireEvents` service:
+| Concern                     | Wire                                             | NgRx Signals Events             |
+| --------------------------- | ------------------------------------------------ | ------------------------------- |
+| Reach                       | Same-origin contexts (microfrontends, tabs)      | This JavaScript context only    |
+| Emit                        | `WireDispatcher.dispatch` / `injectWireDispatch` | `Dispatcher` / `injectDispatch` |
+| Listen (state / immediate)  | `WireEvents.on(...)`                             | `ReducerEvents.on(...)`         |
+| Listen (effects / deferred) | `WireEvents.lazy(...)`                           | `Events.on(...)`                |
+| Timing split                | **Two methods on one service**                   | **Two services**                |
 
-- **`on`** — after core’s delivery microtask, sync fan-out to all `on` subscribers (prefer state updates).
-- **`lazy`** — same events, then one `queueScheduler` hop, then fan-out (prefer side effects).
-
-Delivery is owned by core. Remote envelopes never go through `WireDispatcher`; both local and cross-context traffic reach listeners via `subscribe`.
+NgRx listens through two services: `ReducerEvents` for immediate updates and `Events` for effects. `WireEvents` is one service with the same two jobs as methods. `on` is the immediate listen. `lazy` is the effects listen.
 
 ## Define events
 
@@ -129,7 +150,7 @@ export class CounterListener {
       .lazy(counterPageEvents.set)
       .pipe(takeUntilDestroyed())
       .subscribe(({ payload }) => {
-        // deferred cohort (queueScheduler) — good for side effects
+        // deferred cohort — good for side effects
       });
   }
 }
@@ -138,11 +159,11 @@ export class CounterListener {
 Notes:
 
 - Pass one or more creators: `on(a, b)` / `lazy(a, b)` merges those streams.
-- Empty `on()` / `lazy()` throws (no listen-all in v1).
+- Empty `on()` / `lazy()` throws , at least one event must be registered.
 - Returns a plain `Observable` (not a Subject). Teardown is normal RxJS / `takeUntilDestroyed`.
-- Per event type, listeners share one core subscription (ref-counted). `lazy` reuses the `on` stream so there is one deferred schedule per type, not per subscriber.
-- A throw in one subscriber does not tear down other listeners or the core bridge.
-- Runtime envelopes may include core fields (`v`, `ts`, `source`, …) beyond `{ type, payload }`.
+- For each event, every `on` listener runs before any `lazy` listener, whatever order they subscribed in.
+- Listeners for the same event type share one subscription. Unsubscribing the last listener stops it; one listener throwing does not stop the others.
+- Read `type` and `payload`. Do not depend on any other properties on the object.
 
 ## Optional: SignalStore without Wire store features
 
@@ -162,9 +183,9 @@ export const CounterStore = signalStore(
   withState({ count: 0 }),
   withEventHandlers((store, events = inject(WireEvents), dispatcher = inject(WireDispatcher)) => [
     // state: immediate Wire cohort
-    events.on(counterPageEvents.set).pipe(
-      tap(({ payload }) => patchState(store, { count: payload })),
-    ),
+    events
+      .on(counterPageEvents.set)
+      .pipe(tap(({ payload }) => patchState(store, { count: payload }))),
 
     // effects: deferred Wire cohort — dispatch follow-ups on Wire yourself
     events.lazy(counterPageEvents.increment).pipe(
@@ -177,27 +198,30 @@ export const CounterStore = signalStore(
 
 ### Auto-redispatch footgun
 
-`withEventHandlers` will **NgRx-`dispatch`** values that look like NgRx events when your Observable **emits** them (e.g. `map(() => someEvent())`). That hits the **NgRx** bus, not Wire.
+`withEventHandlers` will **NgRx-**`dispatch` values that look like NgRx events when your Observable **emits** them (e.g. `map(() => someEvent())`). That hits the **NgRx** bus, not Wire.
 
 For Wire follow-up events, call `WireDispatcher` / `injectWireDispatch` in a `tap` (as above). Do not rely on NgRx’s auto-redispatch path.
 
 ## Public API
 
-| Export | Role |
-|--------|------|
-| `WireDispatcher` | `dispatch(event)` → `@wire/core` `emit` |
-| `injectWireDispatch` | Self-dispatching helpers for an event group |
-| `provideDispatcher` | Override envelope `source` (+ provide dispatcher) |
-| `WireEvents` | `on(...)` / `lazy(...)` listen Observables |
+| Export               | Role                                                |
+| -------------------- | --------------------------------------------------- |
+| `WireDispatcher`     | `dispatch(event)` sends the event                   |
+| `injectWireDispatch` | Self-dispatching helpers for an event group         |
+| `provideDispatcher`  | Set the `source` label (and provide the dispatcher) |
+| `WireEvents`         | `on(...)` / `lazy(...)` listen Observables          |
 
-## Out of scope (this package)
+## Out of scope
 
-- SignalStore features (`withReducer`, case-reducer `on`, etc.)
-- Hierarchical / parent-injector event scopes (Wire transport is process-global per context)
-- Listen-all (`on()` with no creators)
-- Framework adapters for React/Vue (separate packages)
+This package sends and receives events. It does not store state.
+
+NgRx Signals features are not included. A separate package may add them later.
+
+`on` and `lazy` will not grow a listen-all form. You always name the events you want to hear.
+
+Parent scopes are left out too. The main use case is events that arrive from other browsing contexts, and scoped dispatch would overlap with libraries that already handle boundaries inside one app.
 
 ## Related packages
 
-- `@wire/core` — bus, envelope, `emit` / `subscribe`
+- `@wire/core` — the event bus (peer dependency)
 - `@wire/events` — `eventGroup` / `type` creators (NgRx-shaped, small bundle)

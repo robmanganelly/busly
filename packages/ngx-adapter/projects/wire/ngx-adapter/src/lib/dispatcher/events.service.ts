@@ -1,65 +1,14 @@
 import { Service } from '@angular/core';
 import { subscribe } from '@wire/core';
-import {
-  merge,
-  Observable,
-  observeOn,
-  queueScheduler,
-  share,
-  type Observer,
-  type SubjectLike,
-} from 'rxjs';
+import { merge, Observable, Subject } from 'rxjs';
 import { type IWireEvent, type IWireEventCreator } from '../model/event';
 
 /**
- * Multicasts like a Subject, but a throw in one observer's `next` only fails that
- * observer — other listeners and the core bridge keep running.
+ * Per event type: one core subscription feeding both cohorts in a fixed order.
  */
-class IsolatingSubject<T> extends Observable<T> implements SubjectLike<T> {
-  private observers: Observer<T>[] = [];
-
-  constructor() {
-    super((subscriber) => {
-      this.observers.push(subscriber);
-      return () => {
-        const index = this.observers.indexOf(subscriber);
-        if (index !== -1) {
-          this.observers.splice(index, 1);
-        }
-      };
-    });
-  }
-
-  next(value: T): void {
-    for (const observer of this.observers.slice()) {
-      try {
-        observer.next(value);
-      } catch (err) {
-        try {
-          observer.error(err);
-        } catch (e) {
-          console.error('Error isolating Subject');
-          console.error(e);
-        }
-      }
-    }
-  }
-
-  error(err: unknown): void {
-    const { observers } = this;
-    this.observers = [];
-    for (const observer of observers) {
-      observer.error(err);
-    }
-  }
-
-  complete(): void {
-    const { observers } = this;
-    this.observers = [];
-    for (const observer of observers) {
-      observer.complete();
-    }
-  }
+interface Bridge {
+  readonly on$: Observable<IWireEvent>;
+  readonly lazy$: Observable<IWireEvent>;
 }
 
 /**
@@ -67,24 +16,26 @@ class IsolatingSubject<T> extends Observable<T> implements SubjectLike<T> {
  *
  * API is deliberately close to `@ngrx/signals/events`, with one structural
  * difference: NgRx splits timing across two services (`ReducerEvents` for
- * immediate / state listeners, `Events` for `queueScheduler`-deferred /
- * side-effect listeners). Wire keeps a single root service and exposes both
- * timings as methods instead:
+ * state listeners, `Events` for side-effect listeners). Wire keeps a single
+ * root service and exposes both timings as methods instead:
  *
- * - `on(...)` — immediate cohort (after core's delivery microtask; sync fan-out).
- *   Prefer for state updates. Maps from NgRx `ReducerEvents.on(...)`.
- * - `lazy(...)` — deferred cohort via `queueScheduler`. Prefer for side effects.
+ * - `on(...)` — first cohort. Prefer for state updates.
+ *   Maps from NgRx `ReducerEvents.on(...)`.
+ * - `lazy(...)` — second cohort. Prefer for side effects.
  *   Maps from NgRx `Events.on(...)`.
  *
- * Per event type, listeners share one core subscription (ref-counted). `lazy`
- * derives from the `on` stream so deferral is one schedule per type, not per
- * subscriber. When the last `on`/`lazy` listener unsubscribes, the core
- * registration is dropped.
+ * Guarantee: for each event, every `on` listener runs before any `lazy`
+ * listener, regardless of subscription order. Like the NgRx `Dispatcher`,
+ * the order is fixed by the code that pushes the event, not by who
+ * subscribed first: one core handler per type calls `on` then `lazy`.
+ *
+ * Per event type, `on` and `lazy` listeners share one core subscription,
+ * ref-counted across both cohorts. When the last listener unsubscribes, the
+ * core registration is dropped; the next subscriber registers again.
  */
 @Service()
 export class WireEvents {
-  private readonly streams = new Map<string, Observable<IWireEvent>>();
-  private readonly lazyStreams = new Map<string, Observable<IWireEvent>>();
+  private readonly bridges = new Map<string, Bridge>();
 
   on<EventCreators extends IWireEventCreator[]>(
     ...events: [...EventCreators]
@@ -95,10 +46,10 @@ export class WireEvents {
     }
 
     if (events.length === 1) {
-      return this.streamFor(events[0].type);
+      return this.bridgeFor(events[0].type).on$;
     }
 
-    return merge(...events.map((event) => this.streamFor(event.type)));
+    return merge(...events.map((event) => this.bridgeFor(event.type).on$));
   }
 
   lazy<EventCreators extends IWireEventCreator[]>(
@@ -110,47 +61,55 @@ export class WireEvents {
     }
 
     if (events.length === 1) {
-      return this.lazyStreamFor(events[0].type);
+      return this.bridgeFor(events[0].type).lazy$;
     }
 
-    return merge(...events.map((event) => this.lazyStreamFor(event.type)));
+    return merge(...events.map((event) => this.bridgeFor(event.type).lazy$));
   }
 
-  private streamFor(type: string): Observable<IWireEvent> {
-    let stream = this.streams.get(type);
-
-    if (!stream) {
-      stream = new Observable<IWireEvent>((subscriber) => {
-        const off = subscribe(type, (envelope) => {
-          subscriber.next(envelope as IWireEvent);
-        });
-        return off;
-      }).pipe(
-        share({
-          connector: () => new IsolatingSubject<IWireEvent>(),
-          resetOnRefCountZero: true,
-        }),
-      );
-      this.streams.set(type, stream);
+  /**
+   * Bridges are cached for the service's lifetime and never pruned: callers
+   * may hold an `on`/`lazy` Observable and resubscribe later, and two live
+   * bridges for one type would lose the `on` → `lazy` ordering between them.
+   */
+  private bridgeFor(type: string): Bridge {
+    const cached = this.bridges.get(type);
+    if (cached) {
+      return cached;
     }
 
-    return stream;
-  }
+    const onSubject = new Subject<IWireEvent>();
+    const lazySubject = new Subject<IWireEvent>();
+    let refCount = 0;
+    let off: (() => void) | null = null;
 
-  private lazyStreamFor(type: string): Observable<IWireEvent> {
-    let stream = this.lazyStreams.get(type);
+    const connect = (subject: Subject<IWireEvent>) =>
+      new Observable<IWireEvent>((subscriber) => {
+        const inner = subject.subscribe(subscriber);
 
-    if (!stream) {
-      stream = this.streamFor(type).pipe(
-        observeOn(queueScheduler),
-        share({
-          connector: () => new IsolatingSubject<IWireEvent>(),
-          resetOnRefCountZero: true,
-        }),
-      );
-      this.lazyStreams.set(type, stream);
-    }
+        if (refCount++ === 0) {
+          off = subscribe(type, (envelope) => {
+            const event = envelope as IWireEvent;
+            // Order is the guarantee: all `on` listeners, then all `lazy` listeners.
+            // `Subject.next` never throws (RxJS 7 reports consumer errors async and
+            // routes operator errors to `error`), so a failing `on` listener cannot
+            // skip `lazy` or other listeners.
+            onSubject.next(event);
+            lazySubject.next(event);
+          });
+        }
 
-    return stream;
+        return () => {
+          inner.unsubscribe();
+          if (--refCount === 0) {
+            off?.();
+            off = null;
+          }
+        };
+      });
+
+    const bridge: Bridge = { on$: connect(onSubject), lazy$: connect(lazySubject) };
+    this.bridges.set(type, bridge);
+    return bridge;
   }
 }
