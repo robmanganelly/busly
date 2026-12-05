@@ -1,16 +1,16 @@
-import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { signalStore, withState } from '@ngrx/signals';
+import { on, withWireReducer } from '@wire/ngx-signals';
+import { counterEvents } from './counter-events';
 
 type CounterState = { count: number };
 
 const initialState: CounterState = { count: 0 };
 
-/** Host click counter. State is protected: only the store's methods can patch it. */
+/** Host click counter. Only wire events change it: '[Counter] add' from any MFE. */
 export const CounterStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withMethods((store) => ({
-    increment(): void {
-      patchState(store, ({ count }) => ({ count: count + 1 }));
-    },
-  })),
+  withWireReducer(
+    on(counterEvents.add, ({ payload }, state) => ({ count: state.count + payload.count })),
+  ),
 );

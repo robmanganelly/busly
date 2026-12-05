@@ -1,5 +1,7 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { CounterStore } from '../counter-store';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { injectWireDispatch, WireEvents } from '@wire/ngx-adapter';
+import { counterEvents } from '../counter-events';
 
 @Component({
   selector: 'app-intra-app-card',
@@ -11,22 +13,26 @@ import { CounterStore } from '../counter-store';
       <button
         type="button"
         class="rounded bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-700"
-        (click)="add()"
+        (click)="dispatch.rest({ count: 1 })"
       >
-        add +1
+        take -1
       </button>
     </div>
   `,
   styles: ``,
 })
 export class IntraAppCard {
-  private readonly store = inject(CounterStore);
+  protected readonly dispatch = injectWireDispatch(counterEvents);
 
-  /** Seeded from the store; local writes stay local until the store count changes again. */
-  protected readonly count = linkedSignal(() => this.store.count());
+  /** Decoupled from the store: own state, driven only by '[Counter] add' and '[Counter] rest'. */
+  protected readonly count = signal(0);
 
-  protected add() {
-    this.count.update((n) => n + 1);
+  constructor() {
+    inject(WireEvents)
+      .on(counterEvents.add, counterEvents.rest)
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ type, payload }) =>
+        this.count.update((n) => (type === counterEvents.add.type ? n + payload.count : n - payload.count)),
+      );
   }
-
 }

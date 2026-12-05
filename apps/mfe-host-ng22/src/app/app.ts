@@ -1,5 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { injectWireDispatch } from '@wire/ngx-adapter';
+import { counterEvents } from './counter-events';
 import { CounterStore } from './counter-store';
 import { IntraAppCard } from './intra-app-card/intra-app-card';
 import { FEDERATION } from './federation';
@@ -19,7 +21,7 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
       <button
         type="button"
         class="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
-        (click)="counter.increment()"
+        (click)="dispatch.add({ count: 1 })"
       >
         add +1
       </button>
@@ -43,6 +45,7 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
 export class App {
   protected readonly title = signal('mfe-host-ng22');
   protected readonly counter = inject(CounterStore);
+  protected readonly dispatch = injectWireDispatch(counterEvents);
 
   protected logs = computed(() =>
     Array.from({ length: this.counter.count() + 1 }, (_, i) => `counter set to:  ${i}`),

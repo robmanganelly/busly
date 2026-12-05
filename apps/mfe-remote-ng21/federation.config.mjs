@@ -1,4 +1,4 @@
-import { withNativeFederation } from '@angular-architects/native-federation-v4/config';
+import { withNativeFederation } from '@angular-architects/native-federation/config';
 
 export default withNativeFederation({
   name: 'mfe-remote-ng21',
@@ -9,8 +9,11 @@ export default withNativeFederation({
 
   //shareScope: autoShareScope({level: 'minor'}),
 
-  // Share nothing: this remote ships its own Angular 21. Only wire will be shared later.
-  shared: {},
+  // Only the wire bus is shared: one @wire/core instance (one registry) for the whole page.
+  // Everything else (Angular, NgRx, adapters) stays bundled per MFE.
+  shared: {
+    '@wire/core': { singleton: true, strictVersion: false, requiredVersion: '*' },
+  },
 
   //sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@my-org/*']).get(),
 

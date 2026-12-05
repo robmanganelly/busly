@@ -41,10 +41,12 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-architects/native-federation-v4:build",
+          "builder": "@angular-architects/native-federation:build",
           "options": {
             "cacheExternalArtifacts": true,
-            "tsConfig": "tsconfig.federation.json"
+            "tsConfig": "tsconfig.federation.json",
+            "entryPoints": ["src/main.ts"],
+            "projectName": "mfe-remote-ng21"
           },
           "configurations": {
             "production": {
@@ -58,7 +60,7 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-architects/native-federation-v4:build",
+          "builder": "@angular-architects/native-federation:build",
           "options": {
             "target": "mfe-remote-ng21:serve-original:development",
             "tsConfig": "tsconfig.federation.json",
@@ -66,7 +68,9 @@
             "cacheExternalArtifacts": true,
             "dev": true,
             "devServer": true,
-            "port": 0
+            "port": 0,
+            "entryPoints": ["src/main.ts"],
+            "projectName": "mfe-remote-ng21"
           }
         },
         "esbuild": {

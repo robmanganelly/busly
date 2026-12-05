@@ -7,6 +7,14 @@ export default withNativeFederation({
     './web-component': './src/web-component.js',
   },
 
-  // Share nothing: every MFE bundles its own deps. Only wire will be shared later.
-  shared: {},
+  // Only the wire bus is shared: one @wire/core instance (one registry) for the whole page.
+  // Everything else (Angular, NgRx, adapters) stays bundled per MFE.
+  shared: {
+    '@wire/core': { singleton: true, strictVersion: false, requiredVersion: '*' },
+  },
+
+  features: {
+    // The used-deps scan needs a tsconfig.json; with one explicit shared dep it adds nothing.
+    ignoreUnusedDeps: false,
+  },
 });

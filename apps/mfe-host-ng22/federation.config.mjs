@@ -5,8 +5,11 @@ export default withNativeFederation({
 
   //shareScope: autoShareScope({level: 'minor'}),
 
-  // Share nothing: host and remotes each ship their own deps. Only wire will be shared later.
-  shared: {},
+  // Only the wire bus is shared: one @wire/core instance (one registry) for the whole page.
+  // Everything else (Angular, NgRx, adapters) stays bundled per MFE.
+  shared: {
+    '@wire/core': { singleton: true, strictVersion: false, requiredVersion: '*' },
+  },
 
   //sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@my-org/*']).get(),
 

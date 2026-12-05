@@ -45,6 +45,14 @@ async function resolveFile(urlPath) {
   return null;
 }
 
+// Standalone page: shared deps (e.g. @wire/core) are bare imports, so inject the build's
+// import map, the way a federation host would provide it.
+async function withImportMap() {
+  const html = await readFile('index.html', 'utf8');
+  const map = await readFile(join(OUT, 'importmap.json'), 'utf8');
+  return html.replace('</head>', `  <script type="importmap">${map}</script>\n  </head>`);
+}
+
 const server = createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'no-store');
@@ -54,7 +62,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream' });
-  res.end(await readFile(file));
+  res.end(file === 'index.html' ? await withImportMap() : await readFile(file));
 });
 
 server.on('error', (err) => {

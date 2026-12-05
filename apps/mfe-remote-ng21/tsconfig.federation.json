@@ -1,4 +1,9 @@
 {
   "extends": "./tsconfig.app.json",
-  "include": ["src/**/*.d.ts"]
+  "include": [
+    "src/**/*.d.ts"
+  ],
+  "files": [
+    "src/web-component.ts"
+  ]
 }
