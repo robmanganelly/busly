@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
+import { Service } from '@angular/core';
 
-@Component({
-  imports: [],
-  selector: 'lib-ngx-adapter',
-  styles: ``,
-  template: ` <p>ngx-adapter works!</p> `,
-})
-export class NgxAdapter {}
+@Service()
+export class NgxWire {
+
+  
+
+}

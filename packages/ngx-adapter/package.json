@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "lint": "oxlint projects/wire/ngx-adapter/src",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false"
   },
