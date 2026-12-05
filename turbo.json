@@ -5,6 +5,9 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@wire/doc-site#build": {
+      "outputs": [".vitepress/dist/**"]
+    },
     "dev": {
       "cache": false,
       "persistent": true
