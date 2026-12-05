@@ -1,16 +1,10 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { RemoteWrapper } from './remote-wrapper/remote-wrapper';
 
+/** Standalone shell. Same card the host loads as <mfe-remote-ng21>. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  template: `
-    <h1>Hello, {{ title() }}</h1>
-
-    <router-outlet />
-  `,
-  styles: [],
+  imports: [RemoteWrapper],
+  template: `<app-remote-wrapper />`,
 })
-export class App {
-  protected readonly title = signal('mfe-remote-ng21');
-}
+export class App {}
