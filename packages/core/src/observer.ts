@@ -1,8 +1,8 @@
 import { getChannel } from "./channel.js";
-import type { IEnvelope } from "./schema.js";
+import type { Envelope } from "./schema.js";
 
 type EventType = string;
-export type SubscriptionHandler<K = unknown> = (event: IEnvelope<K>) => void;
+export type SubscriptionHandler<K = unknown> = (event: Envelope<K>) => void;
 
 const registry = new Map<EventType, Set<SubscriptionHandler<any>>>();
 let activeChannel: BroadcastChannel | null = null;
@@ -11,7 +11,7 @@ let activeChannel: BroadcastChannel | null = null;
  * Queues each handler of the envelope's type as its own microtask.
  * A handler unsubscribed before its turn is skipped.
  */
-export function dispatch(envelope: IEnvelope): void {
+export function dispatch(envelope: Envelope): void {
   const set = registry.get(envelope.type);
   if (!set) return;
   for (const hd of set) queueMicrotask(() => void (set.has(hd) && hd(envelope)));
@@ -20,7 +20,7 @@ export function dispatch(envelope: IEnvelope): void {
 function activateChannel(): void {
   if (activeChannel) return;
   activeChannel = getChannel();
-  activeChannel?.addEventListener("message", (ev: MessageEvent<IEnvelope>) => dispatch(ev.data));
+  activeChannel?.addEventListener("message", (ev: MessageEvent<Envelope>) => dispatch(ev.data));
 }
 
 /**

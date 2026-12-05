@@ -1,3 +1,3 @@
-export interface IEventOptions {
+export interface EventOptions {
   source?: string;
 }

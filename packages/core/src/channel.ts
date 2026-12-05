@@ -1,3 +1,5 @@
+const CHANNEL_NAME = "wire";
+
 let channel: BroadcastChannel | null | undefined;
 
 const isChannelAvailable = () => typeof BroadcastChannel !== "undefined";
@@ -9,7 +11,7 @@ const isChannelAvailable = () => typeof BroadcastChannel !== "undefined";
 export function getChannel(): BroadcastChannel | null {
   if (channel !== undefined) return channel;
 
-  channel = isChannelAvailable() ? new BroadcastChannel("wire") : null;
+  channel = isChannelAvailable() ? new BroadcastChannel(CHANNEL_NAME) : null;
 
   if (channel && "unref" in channel && typeof channel.unref === "function") {
     channel.unref(); // Node keeps the process alive while a channel is referenced.

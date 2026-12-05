@@ -20,10 +20,12 @@
 //  */
 // export type IEnvelope<K = unknown> = z.infer<ReturnType<typeof zEnvelope<K>>>;
 
+export const ENVELOPE_VERSION = 1;
+
 /**
  * The key type of the envelope.
  */
-export interface IEnvelope<K = unknown> {
+export interface Envelope<K = unknown> {
   v: number;
   type: string;
   payload: K;
