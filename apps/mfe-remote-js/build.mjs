@@ -1,6 +1,7 @@
 // Native Federation build via the official esbuild adapter.
 //   node build.mjs        -> one-off build into dist/
 //   node build.mjs --dev  -> watch build + static server on PORT (CORS on, so hosts can load it)
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -9,6 +10,11 @@ import { runEsBuildBuilder } from '@softarc/native-federation-esbuild';
 const PORT = 4202;
 const OUT = 'dist';
 const dev = process.argv.includes('--dev');
+
+// Standalone page uses Tailwind utilities. The host generates those classes itself;
+// this stylesheet is only for serving the remote on its own.
+const styles = startStyles(dev);
+if (!dev) await styles.done;
 
 const federation = await runEsBuildBuilder('federation.config.mjs', {
   outputPath: OUT,
@@ -20,6 +26,8 @@ if (!dev) {
   await federation.close();
   process.exit(0);
 }
+
+await styles.done;
 
 const MIME = {
   '.html': 'text/html',
@@ -91,9 +99,57 @@ server.on('error', (err) => {
 server.listen(PORT, () => console.log(`  ➜  Local:   http://localhost:${PORT}/`));
 
 const shutdown = async () => {
+  styles.stop();
   server.close();
   await federation.close();
   process.exit(0);
 };
+
+function startStyles(watch) {
+  const output = join(OUT, 'styles.css');
+  const args = ['--input', 'src/styles.css', '--output', output];
+  if (watch) args.push('--watch');
+  const child = spawn('node_modules/.bin/tailwindcss', args, { stdio: 'inherit' });
+  let settled = false;
+  const done = new Promise((resolve, reject) => {
+    const finish = (err) => {
+      if (settled) return;
+      settled = true;
+      if (err) reject(err);
+      else resolve();
+    };
+    child.on('error', finish);
+    if (!watch) {
+      child.on('exit', (code) => finish(code === 0 ? null : new Error(`tailwind exited ${code}`)));
+      return;
+    }
+    const started = Date.now();
+    const timer = setInterval(() => {
+      stat(output)
+        .then((info) => {
+          if (info.isFile() && info.size > 0) {
+            clearInterval(timer);
+            finish();
+          }
+        })
+        .catch(() => {
+          if (Date.now() - started > 20000) {
+            clearInterval(timer);
+            finish(new Error('tailwind did not write styles.css'));
+          }
+        });
+    }, 50);
+    child.on('exit', (code) => {
+      clearInterval(timer);
+      finish(new Error(`tailwind exited ${code}`));
+    });
+  });
+  return {
+    done,
+    stop() {
+      child.kill();
+    },
+  };
+}
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);

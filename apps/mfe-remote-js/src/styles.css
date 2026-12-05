@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+
+/* Classes live in this folder's JS templates. */
+@source '.';
