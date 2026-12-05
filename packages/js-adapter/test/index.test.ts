@@ -39,13 +39,40 @@ test("every on handler runs before any lazy handler, regardless of subscription 
   const r = rx();
   r.lazy(a, () => order.push("lazy1"));
   r.on(a, () => order.push("on1"));
-  rx().lazy(a, () => order.push("lazy2")); // other receiver: own bridge, own ordering
   r.on(a, () => order.push("on2"));
 
   dispatch(a(1));
   await flush();
-  const mine = order.filter((o) => o !== "lazy2");
-  expect(mine).toEqual(["on1", "on2", "lazy1"]);
+  expect(order).toEqual(["on1", "on2", "lazy1"]);
+});
+
+test("ordering holds across receivers: state update in B is seen by side effect in A", async () => {
+  const saved = creator<number>(uid("saved"));
+  const state = { count: 0 };
+  const seen: number[] = [];
+  const a = rx();
+  const b = rx();
+  a.lazy(saved, () => seen.push(state.count)); // subscribed first
+  b.on(saved, (e) => (state.count = e.payload));
+
+  dispatch(saved(7));
+  await flush();
+  expect(seen).toEqual([7]);
+});
+
+test("dispose only removes that receiver's handlers", async () => {
+  const a = creator<number>(uid("a"));
+  const got: string[] = [];
+  const r1 = rx();
+  const r2 = rx();
+  r1.on(a, () => got.push("r1"));
+  r2.on(a, () => got.push("r2"));
+  r2.lazy(a, () => got.push("r2-lazy"));
+
+  r1.dispose();
+  dispatch(a(1));
+  await flush();
+  expect(got).toEqual(["r2", "r2-lazy"]);
 });
 
 test("one handler for several creators, duplicate types deduped", async () => {
