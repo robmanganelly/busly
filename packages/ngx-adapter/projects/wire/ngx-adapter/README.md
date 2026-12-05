@@ -8,13 +8,15 @@ Wire lets you share state across same-origin browsing contexts: microfrontends w
 
 It cannot reach another origin. A page on a different origin cannot send or receive these events.
 
-Payloads must be serializable and clonable. Do not pass functions or other values that cannot be cloned.
+Payloads must be serializable and clonable. Do not pass functions or other values that cannot be cloned. `dispatch` throws a `DataCloneError` for those, and the event is not delivered anywhere.
+
+Same origin is trusted. Any script on your origin can send Wire events, just as it can read your storage or call your APIs. Wire checks that incoming messages are well-formed envelopes so it doesn't pick up other libraries' messages by accident, but that is not a security boundary.
 
 ## The adapter
 
 `@wire/ngx-adapter` is an ergonomic Angular wrapper around `@wire/core`, for Angular 22. It exposes the bus as injectable services so components and other Angular code can send and receive events without talking to the bus directly.
 
-It is designed to sit comfortably next to NgRx, including NgRx Signals, but it does not depend on NgRx. You can use the adapter on its own.
+It is designed to sit comfortably next to NgRx, including NgRx Signals, but it does not depend on NgRx. You can use the adapter on its own. For SignalStore integration, use [`@wire/ngx-signals`](#signalstore-integration).
 
 ## Install
 
@@ -164,43 +166,96 @@ Notes:
 - For each event, every `on` listener runs before any `lazy` listener, whatever order they subscribed in.
 - Listeners for the same event type share one subscription. Unsubscribing the last listener stops it; one listener throwing does not stop the others.
 - Read `type` and `payload`. Do not depend on any other properties on the object.
+- Listeners in this app receive the same event object. Treat it as read-only: a listener that mutates `payload` changes it for the listeners after it.
+- If the last listener for an event type unsubscribes and a new one subscribes in the same tick, an event already on its way for that type is dropped.
 
-## Optional: SignalStore without Wire store features
+## Delivery and timing
 
-Wire does **not** provide `withWireReducer` / `withWireEventHandlers`. NgRx’s `withReducer` is hardcoded to `ReducerEvents`, so it cannot listen to Wire.
+### `on` before `lazy`
 
-Use NgRx `withEventHandlers` and inject `WireEvents`:
+For each event, every `on` listener runs before any `lazy` listener, whatever order they subscribed in. State written synchronously in an `on` listener (`patchState`, `signal.set`) is already there when the `lazy` listeners run.
+
+No scheduler is involved. The adapter pushes each event to the `on` listeners, then to the `lazy` listeners, in one go. Wire never delivers synchronously from `dispatch`: an event dispatched from inside a listener arrives after the current event has reached all its `on` and `lazy` listeners, so events never interleave.
+
+The guarantee does not cover asynchronous work. If an `on` listener writes state after an HTTP call or a `delay`, `lazy` listeners run first. Keep `on` for synchronous state updates, as with NgRx reducers.
+
+The order holds within one `WireEvents` instance. Separate Angular apps on the same page each have their own.
+
+### What a receiver sees
+
+A receiver only sees what the sender put in the payload, copied at the moment of dispatch. Another microfrontend cannot read your store, and later changes to your state do not reach copies already sent. Put everything a receiver needs in the payload, and dispatch after your own state is updated.
+
+## SignalStore integration
+
+Use [`@wire/ngx-signals`](../ngx-signals/README.md). It mirrors NgRx's `withReducer`, `on` and `withEventHandlers` on the Wire bus, without depending on `@ngrx/signals/events`:
 
 ```ts
-import { signalStore, withState, patchState } from '@ngrx/signals';
-import { withEventHandlers } from '@ngrx/signals/events';
 import { inject } from '@angular/core';
-import { tap, switchMap } from 'rxjs';
-import { WireEvents, WireDispatcher } from '@wire/ngx-adapter';
+import { signalStore, withState } from '@ngrx/signals';
+import { WireEvents } from '@wire/ngx-adapter';
+import { on, withWireEventHandlers, withWireReducer } from '@wire/ngx-signals';
+import { map, switchMap } from 'rxjs';
 import { counterPageEvents } from './counter.events';
 
 export const CounterStore = signalStore(
   withState({ count: 0 }),
-  withEventHandlers((store, events = inject(WireEvents), dispatcher = inject(WireDispatcher)) => [
-    // state: immediate Wire cohort
-    events
-      .on(counterPageEvents.set)
-      .pipe(tap(({ payload }) => patchState(store, { count: payload }))),
-
-    // effects: deferred Wire cohort — dispatch follow-ups on Wire yourself
-    events.lazy(counterPageEvents.increment).pipe(
+  withWireReducer(on(counterPageEvents.set, ({ payload }) => ({ count: payload }))),
+  withWireEventHandlers((store, events = inject(WireEvents)) => ({
+    load$: events.lazy(counterPageEvents.increment).pipe(
       switchMap(() => fetch('/api/count').then((r) => r.json())),
-      tap((data) => dispatcher.dispatch(counterPageEvents.loadSuccess(data))),
+      map((data) => counterPageEvents.loadSuccess(data)), // dispatched on Wire
     ),
-  ]),
+  })),
 );
 ```
 
-### Auto-redispatch footgun
+### Don't use NgRx's own features with Wire
 
-`withEventHandlers` will **NgRx-**`dispatch` values that look like NgRx events when your Observable **emits** them (e.g. `map(() => someEvent())`). That hits the **NgRx** bus, not Wire.
+- `withReducer` only listens to NgRx `ReducerEvents`. It never sees Wire events.
+- `withEventHandlers` dispatches to the NgRx bus every value your handler emits that looks like an event, unless it carries an internal NgRx tag. Wire events don't carry that tag, so a handler that passes a Wire event through (`events.on(x).pipe(tap(...))`) re-dispatches every Wire event into NgRx. If both buses use the same event types, NgRx reducers run twice, and a handler that forwards NgRx events to Wire can loop.
 
-For Wire follow-up events, call `WireDispatcher` / `injectWireDispatch` in a `tap` (as above). Do not rely on NgRx’s auto-redispatch path.
+`@wire/ngx-signals` uses its own delivery mark (`isWireDelivered`) to tell a passed-through event from a new one, and dispatches new events on Wire only.
+
+## Server-side rendering
+
+On the server, the adapter does nothing:
+
+- `WireDispatcher.dispatch` and `injectWireDispatch` send nothing.
+- `WireEvents.on` / `lazy` return an Observable that completes immediately.
+
+`@wire/core` keeps its listeners in one registry per JavaScript process. On a Node server, that process renders many requests at once, so an event dispatched while rendering one request would reach listeners of the others.
+
+### Dispatch from the browser
+
+Wire events are for live communication in the browser. Dispatch them from code that runs there:
+
+- `afterNextRender` / `afterEveryRender` callbacks, which never run on the server.
+- Template event handlers, such as `(click)`.
+
+```ts
+@Component({...})
+export class Shell {
+  readonly #dispatch = injectWireDispatch(shellEvents);
+
+  constructor() {
+    afterNextRender(() => this.#dispatch.ready());
+  }
+}
+```
+
+A `dispatch` in a constructor also works, since it does nothing on the server and runs normally in the browser, but `afterNextRender` makes the intent clear.
+
+### Hydration needs nothing special
+
+State that comes from Wire events is not in the server-rendered HTML. The server renders the initial state, the browser hydrates, and Wire events update the state from there.
+
+If the server HTML must show some state, don't get it from Wire events. Load it the usual way: resolvers, initial store state, or an HTTP call during rendering.
+
+## Zone-based apps
+
+Zoneless apps, the Angular 22 default, need nothing.
+
+With zone.js, an event dispatched on the same page by code outside Angular, such as a microfrontend in another framework sharing `@wire/core`, reaches your listeners outside the Angular zone, so change detection may not run. Wrap the work in `NgZone.run` there, or update signals, which schedule change detection themselves.
 
 ## Public API
 
@@ -208,14 +263,17 @@ For Wire follow-up events, call `WireDispatcher` / `injectWireDispatch` in a `ta
 | -------------------- | --------------------------------------------------- |
 | `WireDispatcher`     | `dispatch(event)` sends the event                   |
 | `injectWireDispatch` | Self-dispatching helpers for an event group         |
-| `provideWireDispatcher`  | Set the `source` label (and provide the dispatcher) |
+| `provideWireDispatcher` | Set the `source` label (and provide the dispatcher) |
 | `WireEvents`         | `on(...)` / `lazy(...)` listen Observables          |
+| `isWireEvent`        | `true` for `{ type: string, payload }` values       |
+| `isWireDelivered`    | `true` for event objects handed out by `WireEvents` |
+| `IWireEvent`, `IWireEventCreator`, `IWireEventGroup`, `SelfDispatchingEvents` | Types |
 
 ## Out of scope
 
 This package sends and receives events. It does not store state.
 
-NgRx Signals features are not included. A separate package may add them later.
+NgRx Signals features are not included here. They live in `@wire/ngx-signals`.
 
 `on` and `lazy` will not grow a listen-all form. You always name the events you want to hear.
 
@@ -225,3 +283,4 @@ Parent scopes are left out too. The main use case is events that arrive from oth
 
 - `@wire/core` — the event bus (peer dependency)
 - `@wire/events` — `eventGroup` / `type` creators (NgRx-shaped, small bundle)
+- `@wire/ngx-signals` — SignalStore features: `withWireReducer`, `on`, `withWireEventHandlers`

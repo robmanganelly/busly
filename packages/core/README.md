@@ -1,0 +1,41 @@
+# `@wire/core`
+
+> Framework-agnostic event bus for same-origin browsing contexts: microfrontends on one page and separate tabs.
+
+## API
+
+```ts
+import { emit, subscribe } from '@wire/core';
+
+const off = subscribe<number>('[Counter] set', (envelope) => {
+  console.log(envelope.payload);
+});
+
+emit('[Counter] set', 42, { source: 'counter-mfe' });
+
+off();
+```
+
+- `emit(type, payload, options?)` sends an event to every listener of `type`, in this context and in other contexts.
+- `subscribe(type, handler)` registers a handler and returns a function that removes it.
+
+## Delivery
+
+- `emit` clones the payload first. If it can't be structured-cloned, `emit` throws a `DataCloneError` and the event goes nowhere.
+- Handlers in the same context get the clone, each in its own microtask. Other contexts get it through the BroadcastChannel `@wire/core`.
+- Every receiver gets a copy taken at the moment of `emit`.
+- Incoming channel messages that aren't well-formed envelopes are ignored. The payload is never validated.
+
+## Server
+
+**Do not emit or subscribe on the server.**
+
+Core keeps one listener registry per JavaScript process. A Node server renders many requests in one process, so an event emitted while rendering one request would reach listeners of the others. Node also has `BroadcastChannel`, so events would also reach other worker threads.
+
+`@wire/ngx-adapter` already disables itself on the server, and every framework adapter must do the same. If you use core directly, only call `emit` and `subscribe` from code that runs in the browser.
+
+SSR support is on the [roadmap](../../documentation/roadmap.md), in triage.
+
+## Security
+
+Same origin is trusted. Any script on the origin can post to the channel. The envelope check prevents accidental collisions with other libraries, not attacks.
