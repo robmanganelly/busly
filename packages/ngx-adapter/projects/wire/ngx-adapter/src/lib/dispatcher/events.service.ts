@@ -41,30 +41,30 @@ export class WireEvents {
     ...events: [...EventCreators]
   ): Observable<{ [K in keyof EventCreators]: ReturnType<EventCreators[K]> }[number]>;
   on(...events: IWireEventCreator[]): Observable<IWireEvent> {
-    if (events.length === 0) {
-      throw new Error('WireEvents.on() requires at least one event creator');
-    }
-
-    if (events.length === 1) {
-      return this.bridgeFor(events[0].type).on$;
-    }
-
-    return merge(...events.map((event) => this.bridgeFor(event.type).on$));
+    return this.listen('on', events);
   }
 
   lazy<EventCreators extends IWireEventCreator[]>(
     ...events: [...EventCreators]
   ): Observable<{ [K in keyof EventCreators]: ReturnType<EventCreators[K]> }[number]>;
   lazy(...events: IWireEventCreator[]): Observable<IWireEvent> {
+    return this.listen('lazy', events);
+  }
+
+  /**
+   * Types are deduplicated, like NgRx's type-map filter: `on(a, a)` (or two
+   * creators sharing a type string) delivers each event once, not once per argument.
+   */
+  private listen(cohort: 'on' | 'lazy', events: IWireEventCreator[]): Observable<IWireEvent> {
     if (events.length === 0) {
-      throw new Error('WireEvents.lazy() requires at least one event creator');
+      throw new Error(`WireEvents.${cohort}() requires at least one event creator`);
     }
 
-    if (events.length === 1) {
-      return this.bridgeFor(events[0].type).lazy$;
-    }
+    const streams = [...new Set(events.map((event) => event.type))].map(
+      (type) => this.bridgeFor(type)[`${cohort}$`],
+    );
 
-    return merge(...events.map((event) => this.bridgeFor(event.type).lazy$));
+    return streams.length === 1 ? streams[0] : merge(...streams);
   }
 
   /**
