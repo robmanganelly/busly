@@ -45,11 +45,29 @@ async function resolveFile(urlPath) {
   return null;
 }
 
+// A bare filename is not a valid import-map address. The browser stores it as null
+// and then blocks the specifier ("blocked by a null value"). Root it at this page.
+function asImportAddress(address) {
+  if (typeof address !== 'string' || address === '' || /^(?:[a-z][a-z0-9+.-]*:|\/|\.\/|\.\.\/)/i.test(address)) {
+    return address;
+  }
+  return `./${address}`;
+}
+
+function standaloneImportMap(raw) {
+  const map = JSON.parse(raw);
+  for (const scope of [map.imports, ...Object.values(map.scopes ?? {})]) {
+    if (!scope) continue;
+    for (const key of Object.keys(scope)) scope[key] = asImportAddress(scope[key]);
+  }
+  return JSON.stringify(map, null, 2);
+}
+
 // Standalone page: shared deps (e.g. @wire/core) are bare imports, so inject the build's
 // import map, the way a federation host would provide it.
 async function withImportMap() {
   const html = await readFile('index.html', 'utf8');
-  const map = await readFile(join(OUT, 'importmap.json'), 'utf8');
+  const map = standaloneImportMap(await readFile(join(OUT, 'importmap.json'), 'utf8'));
   return html.replace('</head>', `  <script type="importmap">${map}</script>\n  </head>`);
 }
 

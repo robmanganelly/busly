@@ -7,17 +7,20 @@ import { counterEvents } from '../counter-events';
   selector: 'app-intra-app-card',
   imports: [],
   template: `
-    <div class="space-y-2 rounded-lg border border-slate-300 bg-white p-4 shadow-sm">
-      <h2 class="text-lg font-semibold">Hello from intra-app state holder</h2>
-      <p>click count {{ count() }}</p>
-      <button
-        type="button"
-        class="rounded bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-700"
-        (click)="dispatch.rest({ count: 1 })"
-      >
-        take -1
-      </button>
-    </div>
+    <section class="space-y-3 rounded-lg border-2 border-dashed border-emerald-400 p-4">
+      <p class="text-sm font-medium text-emerald-700">This is intra-app card</p>
+      <div class="space-y-2 rounded-lg border border-slate-300 bg-white p-4 shadow-sm">
+        <h2 class="text-lg font-semibold">Hello, intra-app card</h2>
+        <p>click count {{ count() }}</p>
+        <button
+          type="button"
+          class="rounded bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-700"
+          (click)="dispatch.rest({ count: 1 })"
+        >
+          take -1
+        </button>
+      </div>
+    </section>
   `,
   styles: ``,
 })
