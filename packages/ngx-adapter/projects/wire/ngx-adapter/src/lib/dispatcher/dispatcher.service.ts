@@ -1,28 +1,13 @@
 import { assertInInjectionContext, inject, Injector, Service } from '@angular/core';
 import { emit } from '@wire/core';
 import { WIRE_EVENT_OPTIONS } from './token';
-/**
- * minimal interface for a wire event.
- */
-export interface IWireEvent<T = unknown> {
-  type: string;
-  payload: T;
-}
+import { IWireEvent, IWireEventGroup, SelfDispatchingEvents } from '../model/event';
 
 /**
- * Matches event creators from `@wire/events` and `@ngrx/signals/events` by shape.
- * `any` is required: a creator typed `(payload: number) => …` is not assignable to `(payload: unknown) => …`.
+ * This service is used to emit ("dispatched" in ngrx language) events to  consumers.
+ * We strived to keep the API as close as possible to the ngrx/signals' dispatch API,
+ * so there's minimal friction when using one or the other.
  */
-export type IWireEventCreator = ((payload: any) => IWireEvent) & { type: string };
-
-export type IWireEventGroup = Record<string, IWireEventCreator>;
-
-export type SelfDispatchingEvents<EventGroup extends IWireEventGroup> = {
-  readonly [EventName in keyof EventGroup]: Parameters<EventGroup[EventName]> extends [infer Payload]
-    ? (payload: Payload) => void
-    : () => void;
-};
-
 @Service()
 export class WireDispatcher {
   private readonly options = inject(WIRE_EVENT_OPTIONS);
