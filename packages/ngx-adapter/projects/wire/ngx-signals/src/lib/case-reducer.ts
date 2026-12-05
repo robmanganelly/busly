@@ -1,5 +1,5 @@
 import { type PartialStateUpdater } from '@ngrx/signals';
-import { type IWireEventCreator } from '@wire/ngx-adapter';
+import { type IWireEventCreator } from '@wire/core';
 
 /**
  * A case reducer: the events it handles plus the reducer applied to each of them.

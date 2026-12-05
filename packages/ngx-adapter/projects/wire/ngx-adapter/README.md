@@ -265,9 +265,9 @@ With zone.js, an event dispatched on the same page by code outside Angular, such
 | `injectWireDispatch` | Self-dispatching helpers for an event group         |
 | `provideWireDispatcher` | Set the `source` label (and provide the dispatcher) |
 | `WireEvents`         | `on(...)` / `lazy(...)` listen Observables          |
-| `isWireEvent`        | `true` for `{ type: string, payload }` values       |
 | `isWireDelivered`    | `true` for event objects handed out by `WireEvents` |
-| `IWireEvent`, `IWireEventCreator`, `IWireEventGroup`, `SelfDispatchingEvents` | Types |
+
+Event types (`IWireEvent`, `IWireEventCreator`, `IWireEventGroup`, `SelfDispatchingEvents`) and `isWireEvent` come from `@wire/core`.
 
 ## Out of scope
 

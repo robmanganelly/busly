@@ -11,7 +11,8 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "clean": "turbo run clean"
+    "clean": "turbo run clean",
+    "graph": "turbo run build --graph=.turbo/graph.html"
   },
   "devDependencies": {
     "turbo": "^2.11.13",

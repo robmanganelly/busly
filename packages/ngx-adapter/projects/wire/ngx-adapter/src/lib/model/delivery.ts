@@ -1,4 +1,4 @@
-import { type IWireEvent } from './event';
+import { type IWireEvent } from '@wire/core';
 
 /**
  * Marks event object as delivered by `WireEvents`.
@@ -8,18 +8,6 @@ import { type IWireEvent } from './event';
  * structured clone drops symbol-keyed properties
  */
 const WIRE_SOURCE = Symbol(typeof ngDevMode !== 'undefined' && ngDevMode ? 'WIRE_SOURCE' : '');
-
-/**
- * soft guard against accidental collision, don't use for security checks
- */
-export function isWireEvent(value: unknown): value is IWireEvent {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as { type?: unknown }).type === 'string' &&
-    'payload' in value
-  );
-}
 
 /**
  * True when value is an event object handed out by `WireEvents.on` / `lazy`.

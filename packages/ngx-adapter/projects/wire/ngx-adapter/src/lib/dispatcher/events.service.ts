@@ -1,8 +1,7 @@
 import { isPlatformServer } from '@angular/common';
 import { inject, PLATFORM_ID, Service } from '@angular/core';
-import { subscribe } from '@wire/core';
+import { subscribe, type IWireEvent, type IWireEventCreator } from '@wire/core';
 import { EMPTY, merge, Observable, Subject } from 'rxjs';
-import { type IWireEvent, type IWireEventCreator } from '../model/event';
 import { markDelivered } from '../model/delivery';
 
 /**

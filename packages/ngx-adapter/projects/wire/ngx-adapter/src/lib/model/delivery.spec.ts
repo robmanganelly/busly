@@ -3,7 +3,7 @@ import { emit } from '@wire/core';
 import { type Subscription } from 'rxjs';
 import { WireEvents } from '../dispatcher/events.service';
 import { TestBed } from '@angular/core/testing';
-import { isWireDelivered, isWireEvent, markDelivered } from './delivery';
+import { isWireDelivered, markDelivered } from './delivery';
 
 /** Fresh instance per test (own bridges); `inject` needs an injection context. */
 const newEvents = () => TestBed.runInInjectionContext(() => new WireEvents());
@@ -14,24 +14,6 @@ const creator = () => {
   return Object.assign((payload: number) => ({ type, payload }), { type });
 };
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-describe('isWireEvent', () => {
-  it('accepts creator output, including void payloads', () => {
-    expect(isWireEvent({ type: 'a', payload: 1 })).toBe(true);
-    expect(isWireEvent({ type: 'a', payload: undefined })).toBe(true);
-  });
-
-  it.each([
-    ['null', null],
-    ['undefined', undefined],
-    ['string', 'a'],
-    ['missing payload', { type: 'a' }],
-    ['non-string type', { type: 1, payload: 1 }],
-    ['domain object with type but no payload', { type: 'admin', name: 'x' }],
-  ])('rejects %s', (_label, value) => {
-    expect(isWireEvent(value)).toBe(false);
-  });
-});
 
 describe('delivery mark', () => {
   const subs: Subscription[] = [];

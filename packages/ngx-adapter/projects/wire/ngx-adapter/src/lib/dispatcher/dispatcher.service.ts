@@ -1,8 +1,7 @@
 import { isPlatformServer } from '@angular/common';
 import { assertInInjectionContext, inject, Injector, PLATFORM_ID, Service } from '@angular/core';
-import { emit } from '@wire/core';
+import { emit, type IWireEvent, type IWireEventGroup, type SelfDispatchingEvents } from '@wire/core';
 import { WIRE_EVENT_OPTIONS } from './token';
-import { IWireEvent, IWireEventGroup, SelfDispatchingEvents } from '../model/event';
 
 /**
  * This service is used to emit ("dispatched" in ngrx language) events to  consumers.
