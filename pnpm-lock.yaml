@@ -319,9 +319,6 @@ importers:
       '@angular/router':
         specifier: ~22.1.8
         version: 22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@ngrx/signals':
-        specifier: 22.0.1
-        version: 22.0.1(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2)
       '@wire/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -6380,13 +6377,6 @@ snapshots:
       '@emnapi/runtime': 2.0.0-alpha.6
       '@tybys/wasm-util': 0.10.5
     optional: true
-
-  '@ngrx/signals@22.0.1(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2)':
-    dependencies:
-      '@angular/core': 22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)
-      tslib: 2.9.1
-    optionalDependencies:
-      rxjs: 7.8.2
 
   '@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)':
     dependencies:

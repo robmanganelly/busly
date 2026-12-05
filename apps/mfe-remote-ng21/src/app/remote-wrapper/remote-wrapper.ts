@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RemoteCard } from '../remote-card/remote-card';
 
 /** The piece this remote exposes to hosts (as <mfe-remote-ng21>). */
@@ -11,7 +11,5 @@ import { RemoteCard } from '../remote-card/remote-card';
       <app-remote-card />
     </section>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styles: ``,
 })
 export class RemoteWrapper {}

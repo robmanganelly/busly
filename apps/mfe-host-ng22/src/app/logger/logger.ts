@@ -3,7 +3,6 @@ import { CounterStore } from '../counter-store';
 
 @Component({
   selector: 'app-logger',
-  imports: [],
   template: `
     <section class="space-y-3 rounded-lg border-2 border-dashed border-slate-400 p-4">
       <p class="text-sm font-medium text-slate-700">This is logger</p>
@@ -16,7 +15,6 @@ import { CounterStore } from '../counter-store';
       </ol>
     </section>
   `,
-  styles: ``,
 })
 export class Logger {
   protected readonly store = inject(CounterStore);

@@ -14,7 +14,6 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
   imports: [RouterOutlet, IntraAppCard, Logger],
   selector: 'app-root',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  styles: [],
   template: `
     <header class="space-y-2 p-4">
       <h1 class="text-2xl font-bold">Hello, {{ title() }}</h1>
@@ -45,9 +44,10 @@ export class App {
   protected readonly title = signal('mfe-host-ng22');
   protected readonly counter = inject(CounterStore);
   protected readonly dispatch = injectWireDispatch(counterEvents);
+  private readonly federation = inject(FEDERATION);
 
   constructor() {
-    const { loadRemoteModule } = inject(FEDERATION);
+    const { loadRemoteModule } = this.federation;
     for (const remote of REMOTES) {
       // One failing remote must not take the others down.
       loadRemoteModule(remote, './web-component').catch((err) =>

@@ -5,7 +5,6 @@ import { counterEvents } from '../counter-events';
 
 @Component({
   selector: 'app-intra-app-card',
-  imports: [],
   template: `
     <section class="space-y-3 rounded-lg border-2 border-dashed border-emerald-400 p-4">
       <p class="text-sm font-medium text-emerald-700">This is intra-app card</p>
@@ -22,16 +21,16 @@ import { counterEvents } from '../counter-events';
       </div>
     </section>
   `,
-  styles: ``,
 })
 export class IntraAppCard {
+  private readonly events = inject(WireEvents);
   protected readonly dispatch = injectWireDispatch(counterEvents);
 
   /** Decoupled from the store: own state, driven only by '[Counter] add' and '[Counter] rest'. */
   protected readonly count = signal(0);
 
   constructor() {
-    inject(WireEvents)
+    this.events
       .on(counterEvents.add, counterEvents.rest)
       .pipe(takeUntilDestroyed())
       .subscribe(({ type, payload }) =>
