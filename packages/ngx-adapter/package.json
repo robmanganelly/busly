@@ -4,10 +4,12 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build @wire/ngx-adapter && ng build @wire/ngx-signals",
+    "build:adapter": "ng build @wire/ngx-adapter",
+    "build:signals": "ng build @wire/ngx-signals",
     "lint": "oxlint projects/wire/ngx-adapter/src projects/wire/ngx-signals/src",
     "watch": "ng build @wire/ngx-adapter --watch --configuration development",
-    "test": "ng test @wire/ngx-adapter --watch=false && ng build @wire/ngx-adapter && ng test @wire/ngx-signals --watch=false"
+    "test:adapter": "ng test @wire/ngx-adapter --watch=false",
+    "test:signals": "ng test @wire/ngx-signals --watch=false"
   },
   "private": true,
   "packageManager": "pnpm@12.27.0",

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build", "build:adapter", "build:signals"]
+    },
+    "build:adapter": {
+      "dependsOn": ["^build"],
+      "inputs": ["projects/wire/ngx-adapter/**", "!projects/wire/ngx-adapter/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
+      "outputs": ["dist/wire/ngx-adapter/**"]
+    },
+    "build:signals": {
+      "dependsOn": ["build:adapter"],
+      "inputs": ["projects/wire/ngx-signals/**", "!projects/wire/ngx-signals/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
+      "outputs": ["dist/wire/ngx-signals/**"]
+    },
+    "test": {
+      "dependsOn": ["test:adapter", "test:signals"]
+    },
+    "test:adapter": {
+      "dependsOn": ["^build"],
+      "inputs": ["projects/wire/ngx-adapter/**", "angular.json", "tsconfig.json", "package.json"],
+      "outputs": []
+    },
+    "test:signals": {
+      "dependsOn": ["build:adapter"],
+      "inputs": ["projects/wire/ngx-signals/**", "angular.json", "tsconfig.json", "package.json"],
+      "outputs": []
+    }
+  }
+}
