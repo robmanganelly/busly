@@ -1,5 +1,4 @@
-import { emit, type EventOptions, type IWireEvent, type IWireEventGroup, type SelfDispatchingEvents } from "@wire/core";
-import { detectServer, type EnvOptions } from "./env.js";
+import { detectServer, emit, type EnvOptions, type EventOptions, type IWireEvent, type IWireEventGroup, type SelfDispatchingEvents } from "@wire/core";
 
 export type DispatchOptions = EventOptions & EnvOptions;
 

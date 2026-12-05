@@ -9,6 +9,7 @@ Wire is a framework-agnostic event bus for microfrontends and multi-tab coordina
 | `@wire/core` | Pure JS event bus and envelope schemas. |
 | `@wire/events` | `eventGroup` / `type` event creators, NgRx-shaped. |
 | `@wire/js` | Vanilla JS adapter. |
+| `@wire/react` | React hooks. |
 | `@wire/angular` | Angular adapter. |
 | `@wire/ngrx` | NgRx SignalStore features on Wire (`withWireReducer`, `on`, `withWireEventHandlers`). |
 
@@ -52,5 +53,6 @@ const off = receiver.on(counterPageEvents.set, ({ payload }) => {
 - [`@wire/core`](/packages/core)
 - [`@wire/events`](/packages/events)
 - [`@wire/js`](/packages/js)
+- [`@wire/react`](/packages/react)
 - [`@wire/angular`](/packages/angular)
 - [`@wire/ngrx`](/packages/ngrx)

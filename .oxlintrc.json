@@ -25,6 +25,14 @@
                 "message": "Core must not import from adapters. Adapters depend on core."
               },
               {
+                "name": "@wire/react",
+                "message": "Core must not import from adapters. Adapters depend on core."
+              },
+              {
+                "name": "@wire/zustand",
+                "message": "Core must not import from adapters. Adapters depend on core."
+              },
+              {
                 "name": "@wire/events",
                 "message": "Core must not import from other wire packages."
               }

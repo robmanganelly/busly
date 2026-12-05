@@ -1,5 +1,4 @@
-import { subscribe, type Envelope, type IWireEventCreator } from "@wire/core";
-import { detectServer, type EnvOptions } from "./env.js";
+import { detectServer, subscribe, type EnvOptions, type Envelope, type IWireEventCreator } from "@wire/core";
 
 /** Delivered event: the creator's event shape plus envelope metadata (`source`, `ts`, `v`). */
 export type ReceivedEvent<C extends IWireEventCreator> = Envelope<ReturnType<C>["payload"]> & ReturnType<C>;

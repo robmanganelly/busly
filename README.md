@@ -7,6 +7,7 @@ Framework-agnostic event bus for microfrontends and multi-tab coordination using
 - `@wire/core` — pure JS event bus + envelope schemas
 - `@wire/events` — `eventGroup` / `type` event creators, NgRx-shaped
 - `@wire/js` — vanilla JS adapter
+- `@wire/react` — React hooks (`useWireDispatch`, `useWireEvent`, `WireProvider`)
 - `@wire/angular` — Angular adapter
 - `@wire/ngrx` — NgRx SignalStore features on Wire (`withWireReducer`, `on`, `withWireEventHandlers`)
 

@@ -268,15 +268,14 @@ State that comes from Wire events is not in the server-rendered HTML. If the ser
 | `EventHandler`     | Type of an `on` / `lazy` handler for a creator               |
 | `ReceivedEvent`    | Type of the event a handler receives                         |
 | `DispatchOptions`  | `source` and `server` options for emitting                   |
-| `EnvOptions`       | `server` option for receivers                                |
 
-Event types (`IWireEvent`, `IWireEventCreator`, `IWireEventGroup`, `SelfDispatchingEvents`) and `isWireEvent` come from `@wire/core`.
+Event types (`IWireEvent`, `IWireEventCreator`, `IWireEventGroup`, `SelfDispatchingEvents`), `isWireEvent`, and `EnvOptions` (the `server` option for `createReceiver`) come from `@wire/core`.
 
 ## Out of scope
 
 This package sends and receives events. It does not store state.
 
-There are no framework bindings (hooks, composables, stores). The callback API is meant to be wrapped in a few lines where you need it.
+There are no framework bindings (hooks, composables, stores). The callback API is meant to be wrapped in a few lines where you need it. For React, use [`@wire/react`](/packages/react).
 
 `on` and `lazy` will not grow a listen-all form. You always name the events you want to hear.
 

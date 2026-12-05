@@ -21,6 +21,7 @@ export default defineConfig({
           { text: '@wire/core', link: '/packages/core' },
           { text: '@wire/events', link: '/packages/events' },
           { text: '@wire/js', link: '/packages/js' },
+          { text: '@wire/react', link: '/packages/react' },
           { text: '@wire/angular', link: '/packages/angular' },
           { text: '@wire/ngrx', link: '/packages/ngrx' },
         ],

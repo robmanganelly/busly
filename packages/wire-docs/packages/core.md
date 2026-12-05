@@ -32,7 +32,9 @@ off();
 
 Core keeps one listener registry per JavaScript process. A Node server renders many requests in one process, so an event emitted while rendering one request would reach listeners of the others. Node also has `BroadcastChannel`, so events would also reach other worker threads.
 
-[`@wire/angular`](/packages/angular) already disables itself on the server, and every framework adapter must do the same. If you use core directly, only call `emit` and `subscribe` from code that runs in the browser.
+[`@wire/angular`](/packages/angular), [`@wire/react`](/packages/react) and [`@wire/js`](/packages/js) already disable themselves on the server, and every framework adapter must do the same. If you use core directly, only call `emit` and `subscribe` from code that runs in the browser.
+
+`detectServer()` is the shared check adapters use: true when there is no `window` and the code is not in a worker. Core never calls it itself. `EnvOptions` (`{ server?: boolean }`) is the matching override option.
 
 SSR support is on the roadmap, in triage.
 
