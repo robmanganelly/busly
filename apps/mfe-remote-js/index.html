@@ -7,7 +7,8 @@
     <title>mfe-remote-js</title>
   </head>
   <body>
-    <!-- Standalone app shell. The federated piece is ./web-component (<mfe-remote-js>). -->
-    <h1>Hello, mfe-remote-js</h1>
+    <!-- Standalone shell. Same element the host loads from ./web-component. -->
+    <mfe-remote-js></mfe-remote-js>
+    <script type="module" src="/web-component.js"></script>
   </body>
 </html>

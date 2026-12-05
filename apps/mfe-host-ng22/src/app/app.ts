@@ -1,13 +1,14 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CounterStore } from './counter-store';
+import { IntraAppCard } from './intra-app-card/intra-app-card';
 import { FEDERATION } from './federation';
 
 // Each remote exposes './web-component': importing it registers its wrapper element.
 const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, IntraAppCard],
   selector: 'app-root',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [],
@@ -22,6 +23,7 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
       >
         add +1
       </button>
+      <app-intra-app-card />
     </header>
 
     <main class="grid grid-cols-2 gap-4 p-4">
@@ -30,11 +32,21 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
     </main>
 
     <router-outlet />
+
+    <li>
+      @for (item of logs(); track $index) {
+        <li>{{ item }}</li>
+      }
+    </li>
   `,
 })
 export class App {
   protected readonly title = signal('mfe-host-ng22');
   protected readonly counter = inject(CounterStore);
+
+  protected logs = computed(() =>
+    Array.from({ length: this.counter.count() + 1 }, (_, i) => `counter set to:  ${i}`),
+  );
 
   constructor() {
     const { loadRemoteModule } = inject(FEDERATION);
