@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build:adapter": "ng build @wire/ngx-adapter",
     "build:signals": "ng build @wire/ngx-signals",
-    "lint": "oxlint projects/wire/ngx-adapter/src projects/wire/ngx-signals/src",
+    "lint:adapter": "oxlint projects/wire/ngx-adapter/src",
+    "lint:signals": "oxlint projects/wire/ngx-signals/src",
     "watch": "ng build @wire/ngx-adapter --watch --configuration development",
     "test:adapter": "ng test @wire/ngx-adapter --watch=false",
     "test:signals": "ng test @wire/ngx-signals --watch=false"

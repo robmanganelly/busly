@@ -27,6 +27,17 @@
       "dependsOn": ["build:adapter"],
       "inputs": ["projects/wire/ngx-signals/**", "angular.json", "tsconfig.json", "package.json"],
       "outputs": []
+    },
+    "lint": {
+      "dependsOn": ["lint:adapter", "lint:signals"]
+    },
+    "lint:adapter": {
+      "inputs": ["projects/wire/ngx-adapter/src/**", "$TURBO_ROOT$/.oxlintrc.json"],
+      "outputs": []
+    },
+    "lint:signals": {
+      "inputs": ["projects/wire/ngx-signals/src/**", "$TURBO_ROOT$/.oxlintrc.json"],
+      "outputs": []
     }
   }
 }
