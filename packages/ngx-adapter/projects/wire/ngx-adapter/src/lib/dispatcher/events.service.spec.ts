@@ -119,6 +119,68 @@ describe('WireEvents ordering (B1)', () => {
   });
 });
 
+describe('WireEvents type dedupe (B2)', () => {
+  const subs: Subscription[] = [];
+  afterEach(() => {
+    subs.splice(0).forEach((s) => s.unsubscribe());
+  });
+
+  it('on(a, a) delivers each event once', async () => {
+    const a = creator();
+    const events = new WireEvents();
+    let count = 0;
+
+    subs.push(events.on(a, a).subscribe(() => count++));
+
+    emit(a.type, 1);
+    await flush();
+
+    expect(count).toBe(1);
+  });
+
+  it('lazy(a, a) delivers each event once', async () => {
+    const a = creator();
+    const events = new WireEvents();
+    let count = 0;
+
+    subs.push(events.lazy(a, a).subscribe(() => count++));
+
+    emit(a.type, 1);
+    await flush();
+
+    expect(count).toBe(1);
+  });
+
+  it('distinct creators sharing a type string deliver once', async () => {
+    const a = creator();
+    const twin = Object.assign((payload: number) => ({ type: a.type, payload }), { type: a.type });
+    const events = new WireEvents();
+    let count = 0;
+
+    subs.push(events.on(a, twin).subscribe(() => count++));
+
+    emit(a.type, 1);
+    await flush();
+
+    expect(count).toBe(1);
+  });
+
+  it('dedupe keeps the other types: on(a, b, a) gets both a and b once', async () => {
+    const a = creator();
+    const b = creator();
+    const events = new WireEvents();
+    const seen: unknown[] = [];
+
+    subs.push(events.on(a, b, a).subscribe(({ payload }) => seen.push(payload)));
+
+    emit(a.type, 1);
+    emit(b.type, 2);
+    await flush();
+
+    expect(seen).toEqual([1, 2]);
+  });
+});
+
 describe('WireEvents error isolation (R1)', () => {
   const subs: Subscription[] = [];
   /** RxJS reports consumer errors via `config.onUnhandledError`; capture instead of rethrowing async. */
