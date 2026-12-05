@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
 
-test("exports a version", () => {
+test("dummy test", () => {
   expect(true).toBe(true);
 });
