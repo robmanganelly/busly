@@ -3,6 +3,8 @@ import { detectServer, type EnvOptions } from "./env.js";
 
 export type DispatchOptions = EventOptions & EnvOptions;
 
+const DEFAULT_SOURCE = "wire-js-adapter";
+
 /**
  * Emits one event. No-op on the server.
  * Payload must be structured-cloneable: it is broadcast to other contexts.
@@ -12,7 +14,7 @@ export type DispatchOptions = EventOptions & EnvOptions;
  */
 export function dispatch(event: IWireEvent, options?: DispatchOptions): void {
   if (options?.server ?? detectServer()) return;
-  emit(event.type, event.payload, options);
+  emit(event.type, event.payload, { source: options?.source ?? DEFAULT_SOURCE });
 }
 
 /**

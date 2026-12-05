@@ -121,7 +121,7 @@ const dispatch = createDispatcher(counterPageEvents, { source: 'shell' });
 dispatch(counterPageEvents.set(42), { source: 'shell' });
 ```
 
-When omitted, core's default `'default'` is used.
+When omitted, `source` is `'wire-js-adapter'`.
 
 ## Listen
 
