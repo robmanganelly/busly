@@ -1,13 +1,14 @@
 # Creating your own adapters
 
-An adapter maps `@busly/core` onto a framework's own patterns: hooks, signals, stores, DI. Official adapters are built this way; yours can be too.
+An adapter's job is to map `@busly/core` onto the patterns a framework already uses, whether those are hooks, signals, stores, or dependency injection. The official adapters are built exactly this way, and nothing stops you from writing your own.
 
-Two starting points:
+You have two starting points. The easiest is to **wrap [`@busly/js`](/packages/js)**. It takes only a few lines, and you get `on`/`lazy` ordering, server detection, and error isolation for free. That's the right choice most of the time.
 
-- **Wrap [`@busly/js`](/packages/js).** Few lines, keeps `on` / `lazy` ordering, server detection, error isolation. Right choice most of the time.
-- **Build on [`@busly/core`](/packages/core).** Full control. You own the rules below.
+The alternative is to **build directly on [`@busly/core`](/packages/core)**. This gives you full control, but it also makes you responsible for the rules described below.
 
 ## What core gives you
+
+Core exposes a small set of functions and types:
 
 ```ts
 import {
@@ -29,21 +30,23 @@ import type {
 } from '@busly/core';
 ```
 
-Use the structural types. Adapters never need to import an event library: any creator with the right shape works.
+Build your adapter on the structural types rather than on a specific event library. That way it accepts any creator with the right shape, without importing anything else.
 
 ## Rules every adapter must follow
 
-1. **Do nothing on the server.** Core's registry is per process; on Node, events would leak between requests. Skip `emit` and `subscribe` when `detectServer()` is true (or the framework's own check, e.g. Angular `isPlatformServer`). Accept `EnvOptions` to let users override.
-2. **Require at least one event.** No listen-all. Throw on an empty list.
-3. **Dedupe types.** Listening to `[a, a]`, or two creators with one type string, delivers each event once.
-4. **Isolate errors.** One handler throwing must not stop the others. Report it (re-throw in a microtask, framework error handler) instead of swallowing.
-5. **Always return cleanup.** Every listen returns an unsubscribe, or binds to the framework's lifecycle.
-6. **Default `source`.** Pick a recognizable default (`'busly-vue'`) and let users override it.
-7. **Treat core as a peer dependency.** One copy per page, shared by every microfrontend.
+Whichever route you take, users expect every adapter to behave the same way. These are the rules the official ones follow.
+
+1. **Do nothing on the server.** Core keeps one registry per process, so on Node, events would leak between concurrent requests. Skip `emit` and `subscribe` whenever `detectServer()` returns true, or use the framework's own check, such as Angular's `isPlatformServer`. Accept `EnvOptions` so users can override the detection.
+2. **Require at least one event.** Busly has no "listen to everything" mode, so throw when the list of events is empty.
+3. **Deduplicate types.** Listening to `[a, a]`, or to two creators that share a type string, should still deliver each event only once.
+4. **Isolate errors.** A handler that throws must not stop the others. Report the error, by re-throwing it in a microtask or passing it to the framework's error handler, rather than swallowing it.
+5. **Always offer cleanup.** Every listen call should return an unsubscribe function, or be tied to the framework's lifecycle.
+6. **Provide a default `source`.** Pick something recognizable, such as `'busly-vue'`, and let users override it.
+7. **Make core a peer dependency.** There should be a single copy per page, shared by every microfrontend.
 
 ## Wrapping `@busly/js`
 
-A Vue composable set, mirroring `@busly/react`:
+Here's what a Vue adapter could look like, with a set of composables modeled on `@busly/react`:
 
 ```ts
 // busly-vue.ts
@@ -68,11 +71,15 @@ export function useBusLazy<C extends IBusEventCreator>(events: C | readonly C[],
 }
 ```
 
-Rules 1–5 come from `@busly/js`. Ordering spans every receiver in the app.
+That's all it takes. `@busly/js` already handles rules 1 through 5, and the ordering between `on` and `lazy` spans every receiver in the application.
 
 ## Building on `@busly/core`
 
+If you'd rather go without `@busly/js`, the next sections walk through the pieces you'll need.
+
 ### Dispatching
+
+A dispatcher turns each creator in a group into a function that builds the event and emits it, unless it's running on the server:
 
 ```ts
 import { detectServer, emit, type EnvOptions, type EventOptions, type IBusEventGroup, type SelfDispatchingEvents } from '@busly/core';
@@ -96,11 +103,11 @@ export function createDispatcher<G extends IBusEventGroup>(
 }
 ```
 
-`emit` clones the payload first and throws `DataCloneError` if it can't. Let it propagate: the caller passed a bad payload.
+`emit` clones the payload before sending it, and throws a `DataCloneError` if it can't. Let that error propagate, since it means the caller passed a payload that can't be sent.
 
 ### Listening
 
-`subscribe(type, handler)` registers one handler per type. Core runs each handler in its own microtask, so a throwing handler never stops the others.
+`subscribe(type, handler)` registers a handler for a single type. Core runs each handler in its own microtask, which means a handler that throws can never stop the others. A basic listener only needs to validate the input, skip the server, and deduplicate types:
 
 ```ts
 import { detectServer, subscribe, type Envelope, type IBusEventCreator } from '@busly/core';
@@ -115,11 +122,11 @@ export function listen(events: readonly IBusEventCreator[], handler: (event: Env
 }
 ```
 
-Enough for a single-cohort adapter, like `@busly/react`.
+This is enough for an adapter with a single cohort, like `@busly/react`.
 
 ### Adding `on` / `lazy`
 
-Ordering can't come from subscription order: core delivers to handlers in microtasks of their own. It comes from **one core subscription per event type** that pushes to `on` handlers, then `lazy` handlers, in one go. Official adapters call it a bridge.
+Adding the two cohorts takes a bit more work. You can't get the ordering from subscription order, because core runs each handler in a microtask of its own. Instead, it comes from having **a single core subscription per event type**, which calls all the `on` handlers and then all the `lazy` handlers in one go. The official adapters call this a bridge:
 
 ```ts
 import { subscribe, type Envelope } from '@busly/core';
@@ -176,18 +183,17 @@ export function listen(cohort: 'on' | 'lazy', type: string, handler: Handler): (
 }
 ```
 
-Key points:
+A few details in this code are essential. There must be only one bridge per type, shared by everyone. Two bridges for the same type would be two independent sources of delivery, with no ordering between them.
 
-- **One bridge per type, shared.** Two bridges for one type = two independent pushers = no order between them.
-- **Push synchronously.** No scheduler between `on` and `lazy`; otherwise async work can slip in.
-- **Snapshot handler sets** before running.
-- Order holds within one copy of your adapter. Document it.
+The bridge must also call the handlers synchronously, with no scheduler in between, otherwise asynchronous work could slip in between `on` and `lazy`. And it must take a snapshot of each handler set before running it, so that handlers added or removed during delivery behave predictably.
 
-`@busly/angular` does the same with two RxJS `Subject`s per type and a ref-count across both cohorts.
+Finally, the ordering only holds within one copy of your adapter, so make sure to document that for your users.
+
+For comparison, `@busly/angular` follows the same design using two RxJS `Subject`s per type, with a reference count shared across both cohorts.
 
 ### Passing events back to the bus
 
-Store integrations that dispatch handler results (like `withBusEventHandlers` in `@busly/ngrx`) must not re-dispatch events they received, or they loop. Mark delivered events and check the mark before dispatching:
+Some store integrations dispatch whatever their handlers emit, like `withBusEventHandlers` does in `@busly/ngrx`. If yours works this way, it must avoid re-dispatching events it received, or it will loop forever. The solution is to mark delivered events and check for the mark before dispatching:
 
 ```ts
 const delivered = new WeakSet<object>();
@@ -205,16 +211,18 @@ if (isBusEvent(value) && !delivered.has(value)) {
 }
 ```
 
-`@busly/angular` exports its mark as `isBusDelivered`.
+`@busly/angular` exposes its own mark as `isBusDelivered`.
 
 ## Checklist
 
-- [ ] No-op on the server, `EnvOptions` override.
-- [ ] Empty event list throws.
-- [ ] Types deduped.
-- [ ] Handler errors isolated and reported.
-- [ ] Every listen has cleanup, tied to the framework's lifecycle where possible.
-- [ ] Default `source`, overridable.
-- [ ] `@busly/core` as peer dependency.
-- [ ] If `on` / `lazy`: one bridge per type, synchronous push, snapshot sets.
-- [ ] If dispatching handler results: delivered events never re-dispatched.
+Before publishing your adapter, run through this list:
+
+- [ ] Does nothing on the server, with an `EnvOptions` override.
+- [ ] Throws on an empty event list.
+- [ ] Deduplicates event types.
+- [ ] Isolates and reports handler errors.
+- [ ] Offers cleanup for every listener, tied to the framework's lifecycle where possible.
+- [ ] Has a default `source` that users can override.
+- [ ] Declares `@busly/core` as a peer dependency.
+- [ ] If it has `on` / `lazy`: one bridge per type, synchronous delivery, snapshotted handler sets.
+- [ ] If it dispatches handler results: never re-dispatches delivered events.

@@ -1,6 +1,6 @@
 # React
 
-React uses [`@busly/react`](/packages/react): two hooks and an optional provider. Zustand integration lives in [`@busly/zustand`](/packages/zustand).
+React projects use [`@busly/react`](/packages/react), a small package with two hooks and an optional provider. If you manage state with Zustand, there's also [`@busly/zustand`](/packages/zustand), covered further down this page.
 
 ## Installation
 
@@ -20,7 +20,7 @@ bun add @busly/react @busly/core @busly/events
 
 :::
 
-Zustand projects: add `@busly/zustand` and `@busly/js` (see [Using on Zustand projects](#using-on-zustand-projects)):
+If you use Zustand, add `@busly/zustand` and `@busly/js` as well (see [Using on Zustand projects](#using-on-zustand-projects)):
 
 ::: code-group
 
@@ -38,7 +38,7 @@ bun add @busly/react @busly/core @busly/events @busly/zustand @busly/js
 
 :::
 
-React 18 or newer. Examples use a `counterEvents` group defined at module level:
+The adapter requires React 18 or newer. The examples on this page use a `counterEvents` group, defined at module level:
 
 ```ts
 import { eventGroup, type } from '@busly/events';
@@ -55,7 +55,7 @@ export const counterEvents = eventGroup({
 
 ## Dispatching events in React
 
-`useBusDispatch` returns one function per event of the group:
+To send events from a component, call `useBusDispatch` with an event group. You get back one function per event:
 
 ```tsx
 import { useBusDispatch } from '@busly/react';
@@ -73,14 +73,13 @@ export function Controls() {
 }
 ```
 
-- Stable while group and `source` stay the same: safe in deps arrays and `memo` props.
-- Methods are closures, safe to destructure: `const { increment } = counter`.
-- Wrap in an arrow for `onClick`: passed directly, the React event becomes the payload and fails to clone.
-- Inline group literal = new group each render = new dispatcher. Keep groups at module level.
+The returned object stays the same across renders as long as the group and the `source` don't change, so it's safe to use in dependency arrays and as a prop to memoized components. Its methods are plain closures, which means you can destructure them freely, as in `const { increment } = counter`.
+
+Two small things are worth watching out for. When you use a method as an `onClick` handler, wrap it in an arrow function as shown above; passed directly, React would hand it the click event, which would become the payload and fail to clone. And keep your groups at module level. A group written inline is a new object on every render, which gives you a new dispatcher every time.
 
 ### Source
 
-Default `source`: `'busly-react'`. Set it for a subtree with `BusProvider`:
+Events sent from React carry the source `'busly-react'` unless you say otherwise. The simplest way to set it for your whole application, or any part of it, is to wrap that part in a `BusProvider`:
 
 ```tsx
 import { BusProvider } from '@busly/react';
@@ -92,13 +91,11 @@ createRoot(el).render(
 );
 ```
 
-Or per hook: `useBusDispatch(counterEvents, { source: 'cart-widget' })`.
-
-Precedence: hook option → nearest `BusProvider` → `'busly-react'`.
+You can also set it for a single hook, with `useBusDispatch(counterEvents, { source: 'cart-widget' })`. When both are present, the hook's option wins over the nearest provider, and the provider wins over the default.
 
 ## Listening to events in React
 
-`useBusEvent` subscribes while the component is mounted:
+To react to events, use `useBusEvent`. It subscribes while the component is mounted and unsubscribes when it unmounts:
 
 ```tsx
 import { useState } from 'react';
@@ -116,29 +113,29 @@ export function Count() {
 
 ### Several events
 
+You can also pass an array of creators to handle several events in one place:
+
 ```tsx
 useBusEvent([counterEvents.increment, counterEvents.set], (event) => {
   log(event.type, event.source, event.ts);
 });
 ```
 
-Empty array throws. Same type twice → delivered once.
+An empty array throws an error, and listing the same type twice still delivers each event only once.
 
 ### Behavior
 
-- Subscribes on mount, unsubscribes on unmount. StrictMode double mount is safe.
-- Latest handler is always called. New handler or new array each render → no resubscribe. Only a change in the set of event types resubscribes.
-- Handler closes over fresh props and state, no `useCallback` needed.
-- Throwing handler doesn't stop others.
+The hook is designed so you don't have to think about memoization. It always calls the latest handler you passed, so the handler sees fresh props and state without `useCallback`. Passing a new function or a new array on every render doesn't cause it to resubscribe either; it only resubscribes when the set of event types actually changes.
+
+It also behaves well under StrictMode, where the double mount is handled safely. And if one handler throws, the others still run.
 
 ## One single event handler in pure React contexts
 
-`@busly/react` has no `on` / `lazy`. `setState` only queues an update; new state shows on the next render, after every handler for the event ran. A `lazy` handler would still read old state. The order would hold, its purpose wouldn't.
+You may notice that `@busly/react` doesn't offer the `on` and `lazy` cohorts found in other adapters. That's intentional.
 
-React already gives the ordering you need. One handler per event:
+The point of `lazy` is to run after `on` has written state, so that effects can read it. In React, though, `setState` only queues an update. The new value shows up on the next render, after every handler for the event has already run, so a `lazy` handler would still see the old state. The order would hold, but it wouldn't accomplish anything.
 
-- **Side effects from the payload**: same handler. Event carries the data.
-- **Side effects that depend on state**: `useEffect` on that state. Runs after React applied the update.
+Fortunately, React already gives you the ordering you need, with a single handler per event. If a side effect only needs the data in the event, do it right in the handler, next to the state update. If it depends on the updated state, put it in a `useEffect` that watches that state, because effects run after React has applied the update:
 
 ```tsx
 function Cart() {
@@ -157,11 +154,11 @@ function Cart() {
 }
 ```
 
-State outside React with synchronous writes (Zustand, signals, plain objects) makes `on` / `lazy` useful again → next section.
+Things change when your state lives outside React, in a store whose writes are synchronous. Zustand is a good example, and that's where `on` and `lazy` become useful again.
 
 ## Using on Zustand projects
 
-[`@busly/zustand`](/packages/zustand) reduces Busly events into a Zustand store.
+[`@busly/zustand`](/packages/zustand) lets you reduce Busly events straight into a Zustand store.
 
 ::: code-group
 
@@ -181,7 +178,7 @@ bun add @busly/zustand @busly/js @busly/core zustand
 
 ### Middleware: `busly`
 
-Store and event wiring in one expression:
+The `busly` middleware lets you declare the store and its event wiring together, in a single expression:
 
 ```ts
 import { create } from 'zustand';
@@ -211,7 +208,7 @@ export const useCounter = create<CounterState>()(
 );
 ```
 
-Components read the store as usual:
+Components then read from the store just as they would from any other Zustand store:
 
 ```tsx
 function Count() {
@@ -221,15 +218,15 @@ function Count() {
 }
 ```
 
-- Reducer gets `(event, state)`, returns a partial. `setState` merges it.
-- Cases run in order. Two cases on one type: second sees first's result.
-- Composes with `devtools`, `persist`, `subscribeWithSelector`, like any middleware.
-- Lives as long as the store. No dispose.
-- Dispatching actions update local state one microtask later.
+Each reducer receives the event and the current state, and returns a partial state that `setState` merges in. Reducers run in the order you declare them, so if two of them handle the same event, the second one sees the result of the first.
+
+Notice that the actions in this example dispatch events instead of calling `set()`. That way, the reducers are the only path that changes state, in this context and in every other one. The trade-off is that local state updates one microtask later.
+
+`busly` composes with other middleware, such as `devtools`, `persist`, or `subscribeWithSelector`, just like any Zustand middleware. Its wiring lives as long as the store does, and there's no way to remove it.
 
 ### Existing store: `busReducer`
 
-Apply cases to a store you already have (`create` hook or vanilla `createStore`). Returns a dispose:
+When you need wiring you can remove later, or when the store comes from code you don't control, use `busReducer`. It applies the same cases to an existing store, whether that's a hook from `create` or a vanilla `createStore`, and returns a function that removes them:
 
 ```ts
 import { busReducer, on } from '@busly/zustand';
@@ -242,11 +239,9 @@ const off = busReducer(
 off(); // removes every case it registered
 ```
 
-Use it when the wiring must be removable, or the store comes from code you don't own.
-
 ## The on / lazy event handlers in React with Zustand
 
-Zustand reducers run in the `@busly/js` `on` cohort and `setState` is synchronous. So any `@busly/js` `lazy` handler reads the reduced store, whatever order it subscribed in:
+Here's where the two cohorts pay off. Zustand reducers run in the `@busly/js` `on` cohort, and Zustand's `setState` is synchronous. As a result, any `lazy` handler from `@busly/js` reads the store after it's been reduced, no matter when that handler subscribed:
 
 ```ts
 import { createDispatcher, createReceiver } from '@busly/js';
@@ -261,7 +256,7 @@ createReceiver().lazy(counterEvents.set, async () => {
 });
 ```
 
-Inside a component, tie the receiver to the effect:
+If the effect belongs to a component, tie the receiver to a `useEffect` so it's cleaned up on unmount:
 
 ```tsx
 useEffect(() => {
@@ -271,7 +266,7 @@ useEffect(() => {
 }, []);
 ```
 
-Summary:
+To sum up which tool fits which job:
 
 | Need                                  | Use                                              |
 | ------------------------------------- | ------------------------------------------------ |
@@ -280,14 +275,10 @@ Summary:
 | Dispatch from components              | `useBusDispatch` or `@busly/js` `createDispatcher` |
 | Component-local state                 | `useBusEvent` + `useState`                       |
 
-Order holds within one copy of `@busly/js`. Microfrontends must share it (module federation, import maps) for the order to hold across them.
+Keep in mind that the order holds within a single copy of `@busly/js`. If several microfrontends need it to hold across them, they should share that copy, through module federation or import maps.
 
 ## Server-side rendering
 
-The package is marked `'use client'`.
+The package is marked `'use client'`, and it stays out of the way on the server. `useBusEvent` never registers anything there, since effects don't run on the server. The functions returned by `useBusDispatch` do nothing when called during server rendering or from server actions, and `busly` and `busReducer` don't wire anything either.
 
-- `useBusEvent` registers nothing on the server: effects don't run there.
-- `useBusDispatch` functions do nothing on the server (render bodies, server actions).
-- `busly` / `busReducer` do nothing on the server.
-
-Store state from Busly events is not in server HTML. Load server-rendered state the usual way.
+As a consequence, state that comes from Busly events won't be part of the server-rendered HTML. If the server needs to render some state, load it the usual way.

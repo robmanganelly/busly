@@ -8,7 +8,7 @@
 
 > React hooks for the Busly event bus (`@busly/core`).
 
-Guide: [React](/documentation/usage/react).
+This page is the API reference. For a guided introduction, see the [React guide](/documentation/usage/react).
 
 ## Install
 
@@ -16,7 +16,7 @@ Guide: [React](/documentation/usage/react).
 pnpm add @busly/react @busly/core
 ```
 
-Peers: `@busly/core` (one copy per page) and `react` 18+. Built on core only. Marked `'use client'`.
+The peer dependencies are `@busly/core`, installed once per page, and `react` 18 or newer. The package is built on core alone and is marked `'use client'`.
 
 ## `useBusDispatch`
 
@@ -24,15 +24,15 @@ Peers: `@busly/core` (one copy per page) and `react` 18+. Built on core only. Ma
 function useBusDispatch<G extends IBusEventGroup>(events: G, options?: EventOptions): SelfDispatchingEvents<G>;
 ```
 
-One function per creator of the group. Calling it creates the event and dispatches it.
+Returns one function per creator in the group. Calling one of them creates the event and dispatches it.
 
-- Memoized on `events` and resolved `source`: stable across renders, safe in deps and `memo` props.
-- Methods are plain closures, safe to destructure.
-- `source`: `options.source` → nearest `BusProvider` → `'busly-react'`.
-- Non-cloneable payload → `DataCloneError`, thrown synchronously.
-- Server (render bodies, server actions) → no-op.
+The result is memoized on the group and on the resolved `source`, so it stays stable across renders and is safe to use in dependency arrays and memoized props. Its methods are plain closures, which makes them safe to destructure.
 
-Keep groups at module level: an inline literal is a new group, and a new dispatcher, each render.
+The `source` comes from `options.source` if given, otherwise from the nearest `BusProvider`, and otherwise defaults to `'busly-react'`.
+
+If a payload can't be cloned, the call throws a `DataCloneError` right away. On the server, whether in a render body or a server action, the functions do nothing.
+
+Keep your groups at module level. A group written inline is a new object on every render, and so it produces a new dispatcher every time.
 
 ## `useBusEvent`
 
@@ -40,16 +40,13 @@ Keep groups at module level: an inline literal is a new group, and a new dispatc
 function useBusEvent<C extends IBusEventCreator>(events: C | readonly C[], handler: EventHandler<C>): void;
 ```
 
-Listens while the component is mounted.
+Listens to one or more event types while the component is mounted.
 
-- Subscribes in `useEffect`, unsubscribes on unmount. StrictMode double mount is safe.
-- One core subscription per type. Resubscribes only when the **set of types** changes; a new handler or array each render costs nothing.
-- Always calls the latest handler.
-- Duplicate types → each event delivered once. Empty array → throws.
-- Throwing handler doesn't stop others (core runs each in its own microtask).
-- Server → registers nothing (effects don't run).
+The hook subscribes in a `useEffect` and unsubscribes on unmount, and it handles StrictMode's double mount safely. It keeps one core subscription per type and only resubscribes when the **set of types** changes, so passing a new handler or a new array on each render costs nothing. It always calls the latest handler.
 
-No `on` / `lazy` split: `setState` is async, so cohort order can't make state visible to later handlers. See [One single event handler](/documentation/usage/react#one-single-event-handler-in-pure-react-contexts).
+Listing the same type twice still delivers each event once, while an empty array throws an error. If a handler throws, the others still run, because core calls each one in its own microtask. On the server, nothing is registered, since effects don't run there.
+
+The hook deliberately has no `on`/`lazy` split. Because `setState` is asynchronous, ordering handlers couldn't make new state visible to later ones. [One single event handler](/documentation/usage/react#one-single-event-handler-in-pure-react-contexts) explains the alternative.
 
 ## `BusProvider`
 
@@ -61,7 +58,7 @@ interface BusProviderProps extends EventOptions {
 }
 ```
 
-Optional. Sets the default `source` for every `useBusDispatch` below it. Value memoized on `source`: consumers re-render only when it changes. Without a provider, `source` is `'busly-react'`.
+An optional provider that sets the default `source` for every `useBusDispatch` below it. Its value is memoized on `source`, so consumers only re-render when the source actually changes. Without a provider, the source is `'busly-react'`.
 
 ```tsx
 <BusProvider source="checkout-mfe">
@@ -76,7 +73,7 @@ type ReceivedEvent<C extends IBusEventCreator> = Envelope<ReturnType<C>['payload
 type EventHandler<C extends IBusEventCreator> = (event: ReceivedEvent<C>) => void;
 ```
 
-Properties: `type`, `payload`, `source`, `ts`, `v`. See [What a receiver gets](/documentation/usage#what-a-receiver-gets).
+A received event has the properties `type`, `payload`, `source`, `ts`, and `v`, described in [What a receiver gets](/documentation/usage#what-a-receiver-gets).
 
 ## Public API
 
@@ -94,4 +91,4 @@ Properties: `type`, `payload`, `source`, `ts`, `v`. See [What a receiver gets](/
 - [`@busly/core`](/packages/core): the bus
 - [`@busly/events`](/packages/events): event creators
 - [`@busly/zustand`](/packages/zustand): Zustand reducers
-- [`@busly/js`](/packages/js): vanilla adapter, with `on` / `lazy`
+- [`@busly/js`](/packages/js): the vanilla adapter, with `on` / `lazy`

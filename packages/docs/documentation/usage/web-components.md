@@ -1,6 +1,6 @@
 # Web Components, Lit, and other frameworks
 
-No dedicated adapter yet. [`@busly/js`](/packages/js) has no framework dependency and covers them: create a receiver per component, dispose it when the component goes away. Full API: [TypeScript](/documentation/usage/typescript).
+There's no dedicated adapter for Web Components, Lit, Vue, or Svelte yet, but you don't really need one. [`@busly/js`](/packages/js) has no framework dependency, and it fits naturally into any component model. Its full API is covered in the [TypeScript guide](/documentation/usage/typescript).
 
 ## Installation
 
@@ -20,16 +20,13 @@ bun add @busly/js @busly/core @busly/events
 
 :::
 
-Pattern, any framework:
+Whatever the framework, the pattern is the same. Use `createDispatcher(group)` to send events, and create a receiver for each component or lifecycle scope. Register your `on` and `lazy` handlers when the component starts, and call `receiver.dispose()` when it stops.
 
-1. `createDispatcher(group)` for sending.
-2. `createReceiver()` per component / lifecycle scope.
-3. Register `on` / `lazy` when the component starts.
-4. `receiver.dispose()` when it stops.
+The rest of this page shows what that looks like in a few popular setups.
 
 ## Web Components
 
-Register in `connectedCallback`, dispose in `disconnectedCallback`. Handlers re-register on every reconnect, so moving the element in the DOM keeps working.
+With custom elements, register your handlers in `connectedCallback` and dispose the receiver in `disconnectedCallback`. Because the handlers are registered again on every reconnect, moving the element around in the DOM keeps working as expected.
 
 ```ts
 import { createDispatcher, createReceiver } from '@busly/js';
@@ -66,7 +63,7 @@ customElements.define('counter-element', CounterElement);
 
 ## Lit
 
-A reactive controller ties the receiver to the host's lifecycle:
+In Lit, a reactive controller is the natural home for this logic, since it ties the receiver to the host element's lifecycle:
 
 ```ts
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
@@ -91,6 +88,8 @@ export class BusController implements ReactiveController {
   }
 }
 ```
+
+Any element can then use the controller to declare its handlers:
 
 ```ts
 import { LitElement, html } from 'lit';
@@ -117,11 +116,11 @@ export class LitCounter extends LitElement {
 }
 ```
 
-Assigning a `@state` property schedules a render. No extra wiring.
+Assigning to a `@state` property already schedules a render, so there's nothing else to wire up.
 
 ## Vue
 
-A small composable:
+In Vue, a tiny composable takes care of cleanup for you:
 
 ```ts
 // use-bus.ts
@@ -134,6 +133,8 @@ export function useReceiver() {
   return receiver;
 }
 ```
+
+With that in place, components register handlers directly in `<script setup>`:
 
 ```vue
 <script setup lang="ts">
@@ -155,11 +156,11 @@ receiver.on(counterPageEvents.increment, () => count.value++);
 </template>
 ```
 
-Refs and Pinia write synchronously, so `on` / `lazy` ordering works: reduce into the store with `on`, run effects with `lazy`.
+Since refs and Pinia stores are written synchronously, the `on` and `lazy` ordering works just as intended in Vue. You can reduce events into your store with `on` and run side effects with `lazy`.
 
 ## Svelte
 
-Svelte 5, with `$effect` cleanup:
+In Svelte 5, an `$effect` with a cleanup function does the job:
 
 ```svelte
 <script lang="ts">
@@ -180,11 +181,11 @@ Svelte 5, with `$effect` cleanup:
 <button onclick={() => counter.increment()}>{count}</button>
 ```
 
-`$effect` doesn't run on the server, so nothing registers during SSR.
+As a bonus, `$effect` never runs on the server, so nothing gets registered during SSR.
 
 ## Workers
 
-Workers are Busly contexts. Same API:
+Workers are full Busly contexts, and the API works there exactly as it does on a page:
 
 ```ts
 // worker.ts
@@ -199,6 +200,6 @@ createReceiver().on(reportEvents.requested, ({ payload }) => {
 
 ## Sharing one copy
 
-`on` / `lazy` ordering holds within one copy of `@busly/js`. With several microfrontends each bundling their own copy, delivery still works (they share `@busly/core`'s channel), but cross-app ordering doesn't. Share one copy through import maps or module federation when it matters.
+One last thing to keep in mind when several microfrontends use `@busly/js`. The `on` and `lazy` ordering only holds within a single copy of the package. If each microfrontend bundles its own, events are still delivered to all of them, but the ordering between their handlers is no longer guaranteed. When that ordering matters, share one copy through import maps or module federation.
 
-Need deeper integration (signals, stores, DI)? See [Creating your own adapters](/documentation/usage/adapters).
+If you need a deeper integration than this, with signals, stores, or dependency injection, take a look at [Creating your own adapters](/documentation/usage/adapters).

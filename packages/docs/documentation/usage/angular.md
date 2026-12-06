@@ -1,6 +1,6 @@
 # Angular
 
-Angular uses [`@busly/angular`](/packages/angular): injectable services, RxJS Observables, API close to `@ngrx/signals/events`. SignalStore integration lives in [`@busly/ngrx`](/packages/ngrx).
+Angular projects use [`@busly/angular`](/packages/angular), which exposes the bus through injectable services and RxJS Observables. Its API deliberately stays close to `@ngrx/signals/events`, so if you know one, the other will feel familiar. If you use NgRx SignalStore, the integration lives in a separate package, [`@busly/ngrx`](/packages/ngrx).
 
 ## Installation
 
@@ -20,7 +20,7 @@ bun add @busly/angular @busly/core @busly/events
 
 :::
 
-NgRx projects: add `@busly/ngrx`. NgRx's own creators fit Busly, so `@busly/events` can be skipped (see [Reusing ngrx event creators](#reusing-ngrx-event-creators)):
+If your project uses NgRx, add `@busly/ngrx` as well. NgRx's own event creators already have the shape Busly expects, so you can skip `@busly/events` entirely (see [Reusing ngrx event creators](#reusing-ngrx-event-creators)):
 
 ::: code-group
 
@@ -38,15 +38,15 @@ bun add @busly/angular @busly/core @busly/ngrx
 
 :::
 
-Built for Angular 22. No provider setup required.
+The adapter is built for Angular 22 and works without any provider setup.
 
-Examples use the `counterPageEvents` group from [Define events](/documentation/usage#define-events).
+The examples on this page use the `counterPageEvents` group from [Define events](/documentation/usage#define-events).
 
 ## Dispatching events in Angular
 
 ### `injectBusDispatch`
 
-Self-dispatching group, like NgRx `injectDispatch`:
+The quickest way to send events is `injectBusDispatch`. Much like NgRx's `injectDispatch`, it gives you one function per event in the group:
 
 ```ts
 import { Component } from '@angular/core';
@@ -65,7 +65,7 @@ export class CounterControls {
 }
 ```
 
-Call it in an injection context (field initializer, constructor). Elsewhere, pass an injector:
+Like any `inject*` function, it needs an injection context, such as a field initializer or a constructor. If you need to call it somewhere else, pass an injector explicitly:
 
 ```ts
 const counter = injectBusDispatch(counterPageEvents, { injector: this.injector });
@@ -73,7 +73,7 @@ const counter = injectBusDispatch(counterPageEvents, { injector: this.injector }
 
 ### `BusDispatcher`
 
-Root service. Dispatches any event object:
+Under the hood, `injectBusDispatch` uses `BusDispatcher`, a root service that dispatches any event object. You can inject it directly, which is handy in services and facades:
 
 ```ts
 import { inject, Service } from '@angular/core';
@@ -91,7 +91,7 @@ export class CounterFacade {
 
 ### Source
 
-Default `source`: `'busly-angular'`. Set one per app at bootstrap:
+By default, events sent from Angular carry the source `'busly-angular'`. To give your application its own label, provide it at bootstrap:
 
 ```ts
 import { provideBusDispatcher } from '@busly/angular';
@@ -103,7 +103,7 @@ bootstrapApplication(App, {
 
 ### Dispatch from the browser
 
-Dispatch from code that runs in the browser: template handlers, `afterNextRender`, services reacting to user actions.
+Busly events are meant for live communication in the browser, so dispatch them from code that runs there: template event handlers, `afterNextRender` callbacks, or services reacting to user actions.
 
 ```ts
 @Component({ /* ... */ })
@@ -116,13 +116,15 @@ export class Shell {
 }
 ```
 
-On the server, dispatch does nothing. A constructor dispatch is harmless there, but `afterNextRender` states intent.
+Dispatching from a constructor would also work, since the adapter does nothing on the server, but `afterNextRender` makes your intent much clearer.
 
 ## Listening to events in Angular
 
-`BusEvents` is a root service. `on(...)` / `lazy(...)` return a plain `Observable` of the events.
+To listen, inject `BusEvents`, another root service. Its `on(...)` and `lazy(...)` methods return plain Observables of the events you ask for, which you can consume in whichever way suits the component.
 
 ### Subscribe
+
+The most direct option is to subscribe and tear down with `takeUntilDestroyed`:
 
 ```ts
 import { Component, inject } from '@angular/core';
@@ -140,9 +142,11 @@ export class CounterLog {
 }
 ```
 
-Always tear down: `takeUntilDestroyed`, `async` pipe, `toSignal`, or manual `unsubscribe`.
+Whatever approach you choose, make sure the subscription is torn down, whether through `takeUntilDestroyed`, the `async` pipe, `toSignal`, or a manual `unsubscribe`.
 
 ### As a signal
+
+If the component only needs the latest value, `toSignal` turns the stream into a signal:
 
 ```ts
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -161,6 +165,8 @@ export class CounterView {
 
 ### With the `async` pipe
 
+You can also hand the Observable straight to the template and let the `async` pipe manage the subscription:
+
 ```ts
 @Component({
   imports: [AsyncPipe],
@@ -173,7 +179,7 @@ export class CounterView {
 
 ### Several events
 
-Pass several creators. Streams merge, event type narrows to the union:
+To listen to more than one event, pass several creators. Their streams are merged, and the event type narrows to a union you can branch on:
 
 ```ts
 inject(BusEvents)
@@ -188,17 +194,17 @@ inject(BusEvents)
   });
 ```
 
-`on()` with no creators throws.
+Calling `on()` without any creators throws an error.
 
 ### Zone-based apps
 
-Zoneless (Angular 22 default): nothing to do.
+Zoneless applications, which are the default in Angular 22, don't need anything special.
 
-With zone.js, events dispatched by code outside Angular (another framework's microfrontend on the page) reach listeners outside the zone, so change detection may not run. Write to signals (they schedule change detection) or wrap the work in `NgZone.run`.
+If your app still uses zone.js, there's one thing to watch for. Events dispatched by code outside Angular, such as a microfrontend written in another framework on the same page, reach your listeners outside the Angular zone, so change detection may not run. Writing to signals solves this, because signals schedule change detection on their own. Otherwise, wrap the work in `NgZone.run`.
 
 ## The on / lazy event handlers in Angular
 
-Concept: [`on` and `lazy`](/documentation/usage#on-and-lazy). In Angular, both are methods on `BusEvents`:
+The two cohorts from [`on` and `lazy`](/documentation/usage#on-and-lazy) are simply two methods on `BusEvents`. NgRx handles the same split with two separate services, so here's how they map:
 
 | Concern            | Busly                  | NgRx Signals Events     |
 | ------------------ | ---------------------- | ----------------------- |
@@ -206,6 +212,8 @@ Concept: [`on` and `lazy`](/documentation/usage#on-and-lazy). In Angular, both a
 | Emit               | `BusDispatcher` / `injectBusDispatch` | `Dispatcher` / `injectDispatch` |
 | Listen, state      | `BusEvents.on(...)`    | `ReducerEvents.on(...)` |
 | Listen, effects    | `BusEvents.lazy(...)`  | `Events.on(...)`        |
+
+In the example below, the effect is subscribed before the state listener on purpose. Even so, the signal is already updated by the time the HTTP call reads it:
 
 ```ts
 @Component({ /* ... */ })
@@ -234,32 +242,29 @@ export class Counter {
 // set(42): count.set(42) → PUT 42
 ```
 
-Rules:
+For this to work, write state synchronously in your `on` listeners, with `signal.set` or `patchState`, just as you would in an NgRx reducer. A write that happens after some asynchronous work loses the ordering.
 
-- Write state synchronously in `on` (`signal.set`, `patchState`). Async writes lose the order.
-- Order holds within one `BusEvents` instance. Separate Angular apps on one page each have their own.
-- Listeners per event type share one core subscription. Last unsubscribe releases it.
-- Listener throwing → other listeners still run.
+The order holds within one `BusEvents` instance. If several Angular applications run on the same page, each has its own instance and its own ordering.
+
+Behind the scenes, all listeners for a given event type share a single subscription to the bus, which is released when the last one unsubscribes. And if one listener throws, the others still run.
 
 ## Using on NgRx projects
 
-Busly sits next to NgRx; it does not replace NgRx's own bus.
-
-- NgRx events: inside one app.
-- Busly events: across apps, tabs, frameworks.
-
-Pick per event which bus it travels on. Same creators work on both.
+Busly is designed to sit next to NgRx, not to replace its event bus. The two cover different ground: NgRx events stay inside one application, while Busly events travel across applications, tabs, and frameworks. Decide for each event which bus it belongs on. The same creators work with both.
 
 ### Don't use NgRx's features with Busly
 
-- `withReducer` listens to NgRx `ReducerEvents` only. Never sees Busly events.
-- `withEventHandlers` dispatches to NgRx every emitted value that looks like an event and lacks NgRx's internal tag. Busly events lack it → a handler passing a Busly event through (`events.on(x).pipe(tap(...))`) re-dispatches it into NgRx. Same types on both buses → reducers run twice; forwarding back to Busly → loop.
+It's tempting to plug Busly events into NgRx's own store features, but two of them don't play well together.
 
-Use [`@busly/ngrx`](#using-with-signalstore) instead.
+`withReducer` only listens to NgRx's `ReducerEvents`, so it never sees Busly events at all.
+
+`withEventHandlers` is trickier. It dispatches into NgRx every emitted value that looks like an event, unless that value carries an internal NgRx tag. Busly events don't carry the tag, so a handler that simply passes a Busly event through, as in `events.on(x).pipe(tap(...))`, ends up re-dispatching it into NgRx. If both buses use the same event types, your reducers run twice, and a handler that forwards NgRx events back to Busly can create a loop.
+
+That's why Busly provides its own versions of these features, covered in [Using with signalStore](#using-with-signalstore).
 
 ## Reusing ngrx event creators
 
-`@ngrx/signals/events` creators have the shape Busly needs. Keep them, skip `@busly/events`:
+If your project already defines events with `@ngrx/signals/events`, there's no need to redefine them. Those creators have exactly the shape Busly needs, so you can keep them and skip `@busly/events`:
 
 ```ts
 import { type } from '@ngrx/signals';
@@ -274,17 +279,19 @@ export const counterPageEvents = eventGroup({
 });
 ```
 
+The same group can then be sent on either bus, depending on who needs to hear it:
+
 ```ts
 // same group, either bus
 const local = injectDispatch(counterPageEvents);   // NgRx, this app
 const shared = injectBusDispatch(counterPageEvents); // Busly, every context
 ```
 
-Apps on the other side (React, plain JS) can define the same group with `@busly/events`. Only the type strings must match.
+Applications on the other side, written in React or plain JavaScript, can define the same group with `@busly/events`. As long as the type strings match, they'll understand each other.
 
 ## Using with signalState
 
-`signalState` has no event features. Patch it from an `on` listener:
+`signalState` doesn't come with any event features of its own, but it's easy to drive from Busly. Listen with `on` and patch the state in the subscription:
 
 ```ts
 import { Component, inject } from '@angular/core';
@@ -314,11 +321,11 @@ export class Counter {
 }
 ```
 
-`patchState` is synchronous, so `lazy` listeners see the patched state.
+Because `patchState` is synchronous, any `lazy` listener for the same event will already see the patched state.
 
 ## Using with signalStore
 
-[`@busly/ngrx`](/packages/ngrx) mirrors NgRx `withReducer` / `on` / `withEventHandlers` on the bus.
+For SignalStore, [`@busly/ngrx`](/packages/ngrx) provides Busly versions of NgRx's `withReducer`, `on`, and `withEventHandlers`.
 
 ::: code-group
 
@@ -336,11 +343,11 @@ bun add @busly/ngrx @busly/angular @busly/core @ngrx/signals
 
 :::
 
-Needs `@ngrx/signals` core only, not `@ngrx/signals/events`.
+It only needs the core `@ngrx/signals` package, not `@ngrx/signals/events`.
 
 ### Registering reducers
 
-`withBusReducer` + `on`:
+State transitions are declared with `withBusReducer` and `on`, in the same way you'd use NgRx's `withReducer`:
 
 ```ts
 import { signalStore, withState } from '@ngrx/signals';
@@ -361,14 +368,13 @@ export const CounterStore = signalStore(
 );
 ```
 
-- Reducer returns a partial, an updater, or an array of both. Applied with `patchState`.
-- `on` needs at least one creator.
-- Reducers listen with `BusEvents.on` → run before every `lazy` listener, whatever the feature order.
-- Stops when the store's injector is destroyed.
+As the example shows, a reducer can return a partial state, an updater function, or an array mixing both, and the result is applied with `patchState`. Each `on` needs at least one event creator.
+
+Reducers listen through `BusEvents.on`, so they always run before any `lazy` listener, regardless of the order of features in the store. They stop listening when the store's injector is destroyed.
 
 ### Registering event handlers
 
-`withBusEventHandlers` mirrors `withEventHandlers`, dispatching on the bus:
+Side effects go in `withBusEventHandlers`, which mirrors NgRx's `withEventHandlers` but dispatches on the bus:
 
 ```ts
 import { inject } from '@angular/core';
@@ -392,7 +398,7 @@ export const CounterStore = signalStore(
 );
 ```
 
-Factory returns a record or an array of Observables. What happens to emitted values:
+The factory returns either a record or an array of Observables. What happens to the values they emit depends on what those values are:
 
 | Emitted value                                   | Result                       |
 | ----------------------------------------------- | ---------------------------- |
@@ -401,17 +407,16 @@ Factory returns a record or an array of Observables. What happens to emitted val
 | Spread copy of a received event (`{ ...e }`)    | New event → dispatched       |
 | Primitive, object without `payload`, tuple      | Ignored                      |
 
-- Use `lazy` for side effects, so handlers read reduced state.
-- Spread copy with the **same type** = infinite loop. Don't.
-- `[event, { scope }]` tuples are ignored: Busly has no scopes.
-- Each handler subscribes on its own. Error ends that handler only (NgRx ends the whole feature).
-- Torn down with the store's injector.
+Listen with `lazy` in your handlers, so they read the state your reducers have already updated.
+
+Be careful with spread copies. A copy like `{ ...e }` counts as a new event, so if it keeps the same type as the event it came from, it'll be dispatched again and again in an endless loop.
+
+NgRx's `[event, { scope }]` tuples are ignored, because Busly has no scopes.
+
+Each handler is subscribed on its own, so an error ends only the handler that failed, whereas NgRx would end every handler in the feature. All handlers are torn down when the store's injector is destroyed.
 
 ## Server-side rendering
 
-On the server:
+On the server, the adapter steps aside. `BusDispatcher.dispatch` and `injectBusDispatch` send nothing, and `BusEvents.on` and `lazy` return an Observable that completes immediately.
 
-- `BusDispatcher.dispatch` / `injectBusDispatch` send nothing.
-- `BusEvents.on` / `lazy` return an Observable that completes immediately.
-
-Hydration needs nothing special. Server renders initial state, browser hydrates, Busly events update from there. State the server HTML must show: resolvers, initial store state, HTTP during render.
+Hydration doesn't need any special handling. The server renders the initial state, the browser hydrates, and Busly events take over from there. If the server-rendered HTML needs to show some piece of state, load it through the usual means: resolvers, initial store state, or an HTTP call during rendering.

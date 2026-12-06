@@ -8,7 +8,7 @@
 
 > Framework-agnostic adapter for the Busly event bus (`@busly/core`).
 
-Guide: [TypeScript](/documentation/usage/typescript), [Web Components and other frameworks](/documentation/usage/web-components).
+This page is the API reference. For a guided introduction, see the [TypeScript](/documentation/usage/typescript) and [Web Components and other frameworks](/documentation/usage/web-components) guides.
 
 ## Install
 
@@ -16,7 +16,7 @@ Guide: [TypeScript](/documentation/usage/typescript), [Web Components and other 
 pnpm add @busly/js @busly/core
 ```
 
-Peer dependency: `@busly/core`, one copy per page. No framework dependency: vanilla, Vue, Svelte, Solid, Web Components, workers.
+The only peer dependency is `@busly/core`, which should be installed once per page. Since the package doesn't depend on any framework, it works in vanilla code, Vue, Svelte, Solid, Web Components, and workers alike.
 
 ## `createDispatcher`
 
@@ -27,17 +27,14 @@ function createDispatcher<G extends IBusEventGroup>(
 ): SelfDispatchingEvents<G>;
 ```
 
-One function per creator of the group. Calling it creates the event and dispatches it.
+Returns an object with one function per creator in the group. Calling one of those functions creates the event and dispatches it.
 
 | Option   | Type      | Default      | Notes                                       |
 | -------- | --------- | ------------ | ------------------------------------------- |
 | `source` | `string`  | `'busly-js'` | Sender label                                |
 | `server` | `boolean` | detected     | Overrides server detection. Resolved once   |
 
-- Methods are plain closures, safe unbound.
-- Payload typed from the creator; events with `void` payload take no argument.
-- Non-cloneable payload → `DataCloneError`, thrown synchronously.
-- Server → no-op.
+The functions are plain closures, so they're safe to use unbound. Their payload types come from the creators, and events with a `void` payload take no argument. If a payload can't be cloned, the call throws a `DataCloneError` right away. On the server, the functions do nothing.
 
 ```ts
 const counter = createDispatcher(counterPageEvents, { source: 'shell' });
@@ -50,7 +47,7 @@ counter.set(42);
 function dispatch(event: IBusEvent, options?: DispatchOptions): void;
 ```
 
-Sends one event. Same options as `createDispatcher`; without `server`, detection runs on each call.
+Sends a single event. It takes the same options as `createDispatcher`, but when `server` isn't given, the environment is checked on every call.
 
 ```ts
 dispatch(counterPageEvents.set(42), { source: 'shell' });
@@ -74,21 +71,23 @@ interface Receiver {
 
 ### `receiver.on` / `receiver.lazy`
 
-Register `handler` for one creator or an array. Return an unsubscribe.
+Both methods register `handler` for a single creator or an array of them, and return a function that unsubscribes it. `on` belongs to the first cohort, meant for state, and `lazy` to the second, meant for side effects.
 
-- `on`: first cohort, for state. `lazy`: second cohort, for side effects.
-- Per event, every `on` handler runs before any `lazy` handler, across **all receivers** of this copy of the package, whatever the subscription order.
-- Empty array → throws.
-- Duplicate types → each event delivered once.
-- Same handler registered twice → two independent subscriptions.
-- Unsubscribe is idempotent.
-- Handler added during delivery → next event. Removed during delivery → skipped.
-- Handler throws → others still run; error re-thrown in a microtask.
-- Server → registers nothing, returns a no-op.
+For each event, every `on` handler runs before any `lazy` handler, regardless of the order in which they subscribed. This holds across **all receivers** created from the same copy of the package.
+
+A few more details about how registration works:
+
+- Passing an empty array throws an error.
+- If the same type appears more than once, each event is still delivered once.
+- Registering the same handler twice creates two independent subscriptions.
+- Calling the unsubscribe function more than once is safe.
+- A handler added while an event is being delivered waits for the next event; one removed during delivery is skipped.
+- If a handler throws, the others still run, and the error is re-thrown in a microtask.
+- On the server, nothing is registered and the returned function does nothing.
 
 ### `receiver.dispose`
 
-Removes every handler this receiver registered. Other receivers untouched. Receiver stays usable.
+Removes every handler this receiver registered. Other receivers aren't affected, and the receiver remains usable afterwards.
 
 ## Received event
 
@@ -96,6 +95,8 @@ Removes every handler this receiver registered. Other receivers untouched. Recei
 type ReceivedEvent<C extends IBusEventCreator> = Envelope<ReturnType<C>['payload']> & ReturnType<C>;
 type EventHandler<C extends IBusEventCreator> = (event: ReceivedEvent<C>) => void;
 ```
+
+Handlers receive the creator's event together with the envelope metadata:
 
 | Property  | Meaning                                |
 | --------- | -------------------------------------- |
@@ -105,17 +106,17 @@ type EventHandler<C extends IBusEventCreator> = (event: ReceivedEvent<C>) => voi
 | `ts`      | Dispatch time on the sender            |
 | `v`       | Envelope version                       |
 
-Handlers in one app share the event object. Treat it as read-only.
+All the handlers in an application share the same event object, so treat it as read-only.
 
 ## Internals worth knowing
 
-- One core subscription per event type, shared by every receiver, released when its last handler leaves.
-- Order spans one module instance. Microfrontends bundling their own `@busly/js` order independently; share one copy for cross-app order.
-- If the last handler of a type unsubscribes and a new one subscribes in the same tick, an event already in flight for that type is dropped.
+There's one core subscription per event type, shared by every receiver, and it's released once its last handler goes away. That shared subscription is what makes the cross-receiver ordering possible, but it also means the ordering only spans one instance of the module. Microfrontends that bundle their own copy of `@busly/js` order their handlers independently, so share a single copy when the order matters across them.
+
+There's also one edge case to be aware of. If the last handler for a type unsubscribes and a new one subscribes within the same tick, an event already in flight for that type is dropped.
 
 ## Server detection
 
-Server = no `window` and not a worker. Electron renderers and workers count as browser contexts.
+The package treats the environment as a server when there is no `window` and the code isn't running in a worker. Electron renderers and workers both count as browser contexts.
 
 ## Public API
 
@@ -129,17 +130,15 @@ Server = no `window` and not a worker. Electron renderers and workers count as b
 | `ReceivedEvent`    | type     | Event a handler receives                          |
 | `DispatchOptions`  | type     | `EventOptions & EnvOptions` (`source`, `server`)  |
 
-Event types, `isBusEvent` and `EnvOptions` come from [`@busly/core`](/packages/core).
+The event types, `isBusEvent`, and `EnvOptions` come from [`@busly/core`](/packages/core).
 
 ## Out of scope
 
-- No state storage.
-- No framework bindings. Wrap in a few lines, see [Web Components and other frameworks](/documentation/usage/web-components).
-- No listen-all form.
+This package sends and receives events, but it doesn't store state. It also doesn't ship framework bindings: the callback API is meant to be wrapped in a few lines wherever you need it, as shown in [Web Components and other frameworks](/documentation/usage/web-components). And there won't be a "listen to everything" form; you always name the events you want to hear.
 
 ## Related packages
 
 - [`@busly/core`](/packages/core): the bus
 - [`@busly/events`](/packages/events): event creators
 - [`@busly/zustand`](/packages/zustand): Zustand reducers, built on this package
-- [`@busly/angular`](/packages/angular): same `on` / `lazy` model, with DI and RxJS
+- [`@busly/angular`](/packages/angular): the same `on` / `lazy` model, with DI and RxJS

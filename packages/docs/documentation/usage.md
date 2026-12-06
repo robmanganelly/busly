@@ -1,10 +1,8 @@
 # Usage
 
-**Busly** carries events between parts of your app that can't otherwise talk.
-Busly runs in the browser only. See [Scope](/documentation/scope-and-limitations).
-On the server, adapters do nothing (see [Server-side rendering](#server-side-rendering)).
+**Busly** carries events between parts of your application that otherwise have no way of talking to each other. It is built for the browser and only works there; the [Scope](/documentation/scope-and-limitations) page explains why. If an adapter runs on the server, it simply does nothing (more on that in [Server-side rendering](#server-side-rendering)).
 
-This page covers concepts shared by every adapter. Each framework guide starts with what to install:
+This page walks through the ideas every adapter shares. Once they're familiar, pick the guide for your framework. Each one starts with the packages you need to install:
 
 - [TypeScript](/documentation/usage/typescript)
 - [Angular](/documentation/usage/angular)
@@ -12,11 +10,11 @@ This page covers concepts shared by every adapter. Each framework guide starts w
 - [Web Components, Lit, and other frameworks](/documentation/usage/web-components)
 - [Creating your own adapters](/documentation/usage/adapters)
 
-Full API per package: [API Reference](/packages/core).
+If you're looking for the complete API of a specific package, head over to the [Packages](/packages/core) section.
 
 ## Define events
 
-Events are the contract between apps. Define them once, in a module every app can import (shared lib, shared package, or copy-pasted file: only the `type` strings must match).
+Events are the contract between your applications, so it pays to define them once, in a module that every application can import. That module can live in a shared library, a shared package, or even be copied from one repository to another. What matters is that the `type` strings match on both sides.
 
 ```ts
 // counter.events.ts
@@ -32,16 +30,15 @@ export const counterPageEvents = eventGroup({
 });
 ```
 
-- Event type = `[source] eventName`. Here: `'[Counter Page] set'`.
-- `counterPageEvents.set(42)` → `{ type: '[Counter Page] set', payload: 42 }`.
-- `counterPageEvents.set.type` → `'[Counter Page] set'`.
-- `type<T>()` only carries the payload type. Nothing at runtime.
+Each event gets a type made from the group's source and the event name, in the form `[source] eventName`. In this example, the `set` event has the type `'[Counter Page] set'`.
 
-Define groups at module level, never inline in a component.
+Calling a creator gives you a plain event object, so `counterPageEvents.set(42)` returns `{ type: '[Counter Page] set', payload: 42 }`. The creator also exposes its type directly, as `counterPageEvents.set.type`. The `type<T>()` helper exists only to tell TypeScript what the payload looks like; it does nothing at runtime.
+
+Keep your groups at module level rather than defining them inline inside a component, so the same creators are reused everywhere.
 
 ### Event creators
 
-Adapters need only this shape:
+Busly adapters don't depend on any particular event library. All they need is a function that builds a `{ type, payload }` object and carries a `type` property:
 
 ```ts
 type EventCreator = ((payload: any) => { type: string; payload: unknown }) & {
@@ -49,7 +46,7 @@ type EventCreator = ((payload: any) => { type: string; payload: unknown }) & {
 };
 ```
 
-`@busly/events`, `@ngrx/signals/events`, or hand-written creators all fit. Mix freely: matching is by `type` string, not by creator identity.
+That means creators from `@busly/events`, from `@ngrx/signals/events`, or ones you write by hand all work, and you can mix them freely. Events are matched by their `type` string, not by which creator produced them.
 
 ```ts
 // hand-written creator, no library
@@ -60,14 +57,19 @@ const set = Object.assign((payload: number) => ({ type: '[Counter Page] set', pa
 
 ## Payload rules
 
-- **Structured-cloneable only.** Payloads cross contexts through `BroadcastChannel`. Functions, DOM nodes, class instances with methods → `dispatch` throws `DataCloneError`, event goes nowhere.
-- **Copy at dispatch time.** Every receiver, same app included, gets a clone. Later changes on the sender don't reach it.
-- **Payload is all receiver sees.** Other apps can't read your state. Put everything needed in the payload. Dispatch after updating your own state.
-- **Never validated.** Busly checks the envelope shape, not the payload. See [Scope](/documentation/scope-and-limitations#don-t-making-the-event-processing-logic-responsible-for-validating-payloads).
+Payloads travel between browsing contexts through `BroadcastChannel`, and that shapes what you can put in them.
+
+First, a payload must be structured-cloneable. Functions, DOM nodes, and class instances that carry methods can't be cloned, so `dispatch` throws a `DataCloneError` when it meets one, and the event isn't delivered anywhere.
+
+Second, every receiver gets its own copy, taken at the moment of dispatch. This includes listeners in the same application as the sender. If the sender changes its data afterwards, copies that were already sent don't change with it.
+
+Third, the payload is all a receiver ever sees. Another microfrontend can't read your state, so put everything it needs into the payload, and dispatch after you've updated your own state.
+
+Finally, Busly never validates payloads. It checks that an incoming message has the shape of a Busly envelope, but what's inside is up to you. The reasoning is in [Scope](/documentation/scope-and-limitations#don-t-making-the-event-processing-logic-responsible-for-validating-payloads).
 
 ## What a receiver gets
 
-The creator's `{ type, payload }`, plus envelope metadata:
+A listener receives the `{ type, payload }` object that the creator built, along with a few properties Busly adds when it wraps the event in an envelope:
 
 | Property  | Meaning                                    |
 | --------- | ------------------------------------------ |
@@ -77,24 +79,24 @@ The creator's `{ type, payload }`, plus envelope metadata:
 | `ts`      | Dispatch time, `Date.now()` on the sender  |
 | `v`       | Envelope version                           |
 
-Rely on `type` and `payload`. Use `source` / `ts` for logging and debugging.
+Your logic should rely on `type` and `payload`. The `source` and `ts` properties are mostly useful for logging and debugging.
 
-Listeners in one app share the same event object. Treat it as read-only.
+Listeners inside the same application all receive the same event object, so treat it as read-only. If one listener mutates the payload, the listeners after it will see the change.
 
 ## Source
 
-`source` labels the sender. Every adapter has a default (`'busly-js'`, `'busly-angular'`, `'busly-react'`) and a way to override it. Set one per app, e.g. `'shell'`, `'checkout-mfe'`, so logs tell who sent what.
+Every event carries a `source` label that identifies who sent it. Each adapter has its own default (`'busly-js'`, `'busly-angular'`, `'busly-react'`) and a way to change it. Giving each application its own label, such as `'shell'` or `'checkout-mfe'`, makes it much easier to tell in your logs which application sent what.
 
 ## `on` and `lazy`
 
-`@busly/js` and `@busly/angular` (and the store integrations built on them) split listeners in two cohorts:
+`@busly/js` and `@busly/angular`, along with the store integrations built on top of them, split listeners into two groups, called cohorts:
 
 | Cohort | Use for          | Runs                                   |
 | ------ | ---------------- | -------------------------------------- |
 | `on`   | State updates    | First                                  |
 | `lazy` | Side effects     | After every `on` listener of the event |
 
-For each event, every `on` listener runs before any `lazy` listener, whatever order they subscribed in. So a `lazy` listener reads state the `on` listeners just wrote.
+For each event, every `on` listener runs before any `lazy` listener, no matter which one subscribed first. In practice, this means a `lazy` listener can rely on the state that the `on` listeners have just written:
 
 ```ts
 receiver.lazy(counterPageEvents.set, () => save(state.count)); // subscribed first
@@ -102,36 +104,34 @@ receiver.on(counterPageEvents.set, ({ payload }) => (state.count = payload));
 // on → state.count = 42, then lazy → save(42)
 ```
 
-Same idea as NgRx: `on` ≈ reducers, `lazy` ≈ effects.
+If you've used NgRx, the idea will feel familiar: `on` plays the role of reducers, and `lazy` plays the role of effects.
 
-Limits:
+The guarantee does have limits, though. It only covers synchronous work: an `on` listener that writes state after an `await`, a `setTimeout`, or an HTTP call will finish after the `lazy` listeners have already run.
 
-- Covers **synchronous** writes only. An `on` listener that writes after `await` / `setTimeout` / HTTP loses the race.
-- Holds within **one copy** of the adapter. Two microfrontends each bundling their own `@busly/js` order independently. Share one copy (import maps, module federation) when the order must hold across them.
-- React has no `on` / `lazy`: `setState` is async, so the order would buy nothing. See [React](/documentation/usage/react#one-single-event-handler-in-pure-react-contexts).
+It also only holds within a single copy of the adapter. If two microfrontends each bundle their own `@busly/js`, each copy orders its own listeners independently. When the order needs to hold across them, share one copy, for example through import maps or module federation.
+
+React is the exception here, and its adapter doesn't offer `on` and `lazy` at all. Because `setState` is asynchronous, the ordering wouldn't buy you anything. The [React guide](/documentation/usage/react#one-single-event-handler-in-pure-react-contexts) explains what to do instead.
 
 ## Delivery
 
-- Never synchronous: `dispatch` returns before any listener runs. Local listeners run in microtasks; other contexts get the event through `BroadcastChannel`.
-- Sender's own app receives its events too. A dispatch can be the single path that updates every context, this one included.
-- Events never interleave. An event dispatched inside a listener arrives after the current event reached all its `on` and `lazy` listeners.
-- One listener throwing doesn't stop the others.
-- Listing the same event type twice delivers each event once.
-- Listening needs at least one event. No listen-all.
+Delivery is never synchronous. `dispatch` returns before any listener runs: listeners in the same context are called in microtasks, and other contexts receive the event through `BroadcastChannel`.
+
+The sender's own application receives its events too. That makes it possible for a single dispatch to be the one path that updates every context, the current one included.
+
+Events never interleave. If a listener dispatches a new event, that event arrives only after the current one has reached all of its `on` and `lazy` listeners.
+
+A few more guarantees round this out. If one listener throws, the others still run. If you list the same event type twice, each event is still delivered once. And you always have to name at least one event when listening, because Busly has no "listen to everything" mode.
 
 ## Reach
 
-- Same origin only. Microfrontends on one page, iframes, tabs, windows, workers.
-- Other origins can't send or receive.
-- Same origin is trusted: any script on it can dispatch. The envelope check avoids collisions with other libraries, it is not a security boundary.
+Busly works across everything that shares your origin: microfrontends on the same page, iframes, other tabs and windows, and workers. Pages on a different origin can neither send nor receive events.
+
+Within your origin, Busly trusts every script. Any code running there can dispatch events, just as it could read your storage or call your APIs. Busly does check that incoming messages look like its own envelopes, but that check exists to avoid collisions with other libraries; it isn't a security boundary.
 
 ## Server-side rendering
 
-Core keeps one listener registry per JavaScript process. A Node server renders many requests in one process, so a server-side event would leak between requests. Every adapter therefore does nothing on the server:
+`@busly/core` keeps a single listener registry per JavaScript process. A Node server renders many requests in that same process, so an event dispatched while rendering one request would reach listeners belonging to the others. To avoid this, every adapter turns itself off on the server: dispatching sends nothing, and listeners never register.
 
-- Dispatch sends nothing.
-- Listeners register nothing.
+This means you should dispatch from code that runs in the browser, such as event handlers, `useEffect`, `afterNextRender`, or `connectedCallback`. It also means state that comes from Busly events will never appear in server-rendered HTML. If the server needs to render some state, load it the usual way.
 
-Dispatch from browser-only code: event handlers, `useEffect`, `afterNextRender`, `connectedCallback`. State coming from Busly events is never in server HTML; load server-rendered state the usual way.
-
-Server = no `window` and not a worker. Workers are real Busly contexts and work normally.
+Adapters consider the environment a server when there is no `window` and the code isn't running in a worker. Workers are real Busly contexts, so they work normally.

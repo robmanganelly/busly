@@ -8,7 +8,7 @@
 
 > Tiny NgRx-shaped event creators (`eventGroup`, `type`). No dependencies.
 
-Guide: [Define events](/documentation/usage#define-events).
+For a walkthrough of how to use these creators, see [Define events](/documentation/usage#define-events).
 
 ## Install
 
@@ -16,7 +16,7 @@ Guide: [Define events](/documentation/usage#define-events).
 pnpm add @busly/events
 ```
 
-No dependencies. About 200 bytes minified and gzipped.
+The package has no dependencies and adds about 200 bytes, minified and gzipped.
 
 ## `eventGroup`
 
@@ -27,7 +27,7 @@ function eventGroup<Source extends string, Events extends Record<string, unknown
 }): { readonly [Name in keyof Events]: EventCreator<`[${Source}] ${Name}`, Events[Name]> };
 ```
 
-Creates one creator per key of `events`. Type of each: `[source] eventName`, as a literal type.
+Creates one creator for each key in `events`. Every creator's type has the form `[source] eventName`, and TypeScript keeps it as a literal type.
 
 ```ts
 import { eventGroup, type } from '@busly/events';
@@ -52,7 +52,7 @@ counterPageEvents.increment(); // { type: '[Counter Page] increment', payload: u
 function type<T>(): T;
 ```
 
-Captures a payload type. Returns `undefined` at runtime; the value is never used.
+Captures a payload type for an event definition. At runtime it returns `undefined`, and the value is never used.
 
 ## Types
 
@@ -69,8 +69,8 @@ type EventCreator<Type extends string, Payload> = ((payload: Payload) => EventIn
 
 ## Compatibility
 
-Interchangeable with `@ngrx/signals/events` creators. Every Busly adapter matches creators by shape (`IBusEventCreator` from [`@busly/core`](/packages/core)), so either library, or hand-written creators, work.
+These creators are interchangeable with the ones from `@ngrx/signals/events`. Every Busly adapter matches creators by their shape (the `IBusEventCreator` type from [`@busly/core`](/packages/core)), so you can use either library, or write your own creators by hand.
 
 ## Credits
 
-Adapted from NgRx Signals (`@ngrx/signals` and `@ngrx/signals/events`), MIT License: <https://github.com/ngrx/platform>. Duplicated to keep the bundle small.
+Adapted from NgRx Signals (`@ngrx/signals` and `@ngrx/signals/events`), MIT License: <https://github.com/ngrx/platform>. The functions were duplicated to keep the bundle small.

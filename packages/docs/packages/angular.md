@@ -8,7 +8,7 @@
 
 > Angular adapter for the Busly event bus (`@busly/core`).
 
-Guide: [Angular](/documentation/usage/angular). SignalStore features: [`@busly/ngrx`](/packages/ngrx).
+This page is the API reference. For a guided introduction, see the [Angular guide](/documentation/usage/angular). SignalStore features live in a separate package, [`@busly/ngrx`](/packages/ngrx).
 
 ## Install
 
@@ -16,7 +16,7 @@ Guide: [Angular](/documentation/usage/angular). SignalStore features: [`@busly/n
 pnpm add @busly/angular @busly/core
 ```
 
-Peers: `@angular/core`, `@angular/common` (22), `@busly/core`, `rxjs`. Does not depend on NgRx.
+The peer dependencies are `@angular/core` and `@angular/common` (version 22), `@busly/core`, and `rxjs`. The package doesn't depend on NgRx.
 
 ## `BusDispatcher`
 
@@ -27,10 +27,9 @@ class BusDispatcher {
 }
 ```
 
-Sends `event` with the configured options (`source`). Root-injectable, no provider needed.
+Sends `event` using the configured options, such as the `source`. The service is root-injectable, so it works without any provider.
 
-- Non-cloneable payload → `DataCloneError`, thrown synchronously.
-- Server platform → no-op.
+If a payload can't be cloned, `dispatch` throws a `DataCloneError` right away. On the server platform, it does nothing.
 
 ## `injectBusDispatch`
 
@@ -41,10 +40,9 @@ function injectBusDispatch<G extends IBusEventGroup>(
 ): SelfDispatchingEvents<G>;
 ```
 
-One function per creator of the group, dispatching through `BusDispatcher`. Mirrors NgRx `injectDispatch`.
+Returns one function per creator in the group, each dispatching through `BusDispatcher`. It mirrors NgRx's `injectDispatch`.
 
-- Needs an injection context unless `config.injector` is given.
-- Uses the `BusDispatcher` (and so the `source`) of that injector.
+It must be called in an injection context, unless you pass `config.injector`. Either way, it uses the `BusDispatcher` of that injector, and therefore its `source`.
 
 ## `provideBusDispatcher`
 
@@ -52,7 +50,7 @@ One function per creator of the group, dispatching through `BusDispatcher`. Mirr
 function provideBusDispatcher(options?: EventOptions): Provider[];
 ```
 
-Sets the options of `BusDispatcher` for an injector. Default `source`: `'busly-angular'`. Also provides `BusDispatcher` itself, so a route or component can get its own `source`.
+Configures `BusDispatcher` for an injector. Without it, the `source` is `'busly-angular'`. Since it also provides `BusDispatcher` itself, you can use it at the route or component level to give part of your application its own `source`.
 
 ```ts
 bootstrapApplication(App, {
@@ -70,26 +68,27 @@ class BusEvents {
 }
 ```
 
-Listen to one or more creators. Returns a plain `Observable` (not a Subject); several creators merge.
+Both methods listen to one or more creators and return a plain `Observable` (not a Subject). When you pass several creators, their streams are merged.
 
 | Method | Cohort | NgRx equivalent         | Use for      |
 | ------ | ------ | ----------------------- | ------------ |
 | `on`   | first  | `ReducerEvents.on(...)` | State        |
 | `lazy` | second | `Events.on(...)`        | Side effects |
 
-Behavior:
+For each event, every `on` subscriber runs before any `lazy` subscriber, regardless of the order in which they subscribed. This guarantee holds within one `BusEvents` instance.
 
-- Per event, every `on` subscriber runs before any `lazy` subscriber, whatever the subscription order. Holds within one `BusEvents` instance.
-- No arguments → throws.
-- Duplicate types → each event delivered once.
-- Per type, `on` and `lazy` share one core subscription, ref-counted. Last unsubscribe releases it; resubscribing a held Observable reconnects.
-- Subscriber throws → reported through RxJS, other subscribers still run. Operator error ends only that stream.
-- Emitted objects are marked as delivered (see `isBusDelivered`). Read `type`, `payload`, `source`, `ts`, `v`; don't rely on other properties.
-- Subscribers share the event object. Treat it as read-only.
-- If the last subscriber of a type unsubscribes and a new one subscribes in the same tick, an event already in flight for that type is dropped.
-- Server platform → Observable completes immediately.
+Here's how the service behaves in more detail:
 
-Teardown is regular RxJS: `takeUntilDestroyed`, `async` pipe, `toSignal`, `unsubscribe`.
+- Calling either method without arguments throws an error.
+- If the same type appears more than once, each event is still delivered once.
+- For each type, `on` and `lazy` share a single core subscription with a reference count. The last unsubscribe releases it, and resubscribing to an Observable you held onto reconnects it.
+- If a subscriber throws, RxJS reports the error and the other subscribers still run. An error inside an operator ends only that stream.
+- Emitted objects carry a delivery mark (see `isBusDelivered`). Read `type`, `payload`, `source`, `ts`, and `v`, and don't rely on any other properties.
+- All subscribers share the same event object, so treat it as read-only.
+- If the last subscriber for a type unsubscribes and a new one subscribes within the same tick, an event already in flight for that type is dropped.
+- On the server platform, the Observable completes immediately.
+
+Tearing down is regular RxJS: `takeUntilDestroyed`, the `async` pipe, `toSignal`, or `unsubscribe`.
 
 ## `isBusDelivered`
 
@@ -97,11 +96,11 @@ Teardown is regular RxJS: `takeUntilDestroyed`, `async` pipe, `toSignal`, `unsub
 function isBusDelivered(value: unknown): boolean;
 ```
 
-True for event objects handed out by `BusEvents.on` / `lazy`. Lets integrations tell a passed-through event from a new one, to avoid re-dispatch loops. A spread copy (`{ ...e }`) loses the mark. Local only: the mark doesn't cross contexts.
+Returns true for event objects handed out by `BusEvents.on` or `lazy`. Integrations use it to tell an event that's being passed through from a brand-new one, which is how they avoid re-dispatch loops. Note that a spread copy (`{ ...e }`) loses the mark, and that the mark is local: it doesn't travel to other contexts.
 
 ## Zone.js
 
-Zoneless (default in Angular 22): nothing needed. With zone.js, events dispatched by non-Angular code on the page arrive outside the zone. Write signals or use `NgZone.run`.
+Zoneless applications, the default in Angular 22, need nothing special. With zone.js, events dispatched by non-Angular code on the same page arrive outside the Angular zone, so either write to signals or wrap the work in `NgZone.run`.
 
 ## Public API
 
@@ -113,13 +112,13 @@ Zoneless (default in Angular 22): nothing needed. With zone.js, events dispatche
 | `BusEvents`            | service  | `on(...)` / `lazy(...)` Observables                   |
 | `isBusDelivered`       | function | `true` for event objects handed out by `BusEvents`    |
 
-Event types (`IBusEvent`, `IBusEventCreator`, `IBusEventGroup`, `SelfDispatchingEvents`), `isBusEvent` and `EventOptions` come from [`@busly/core`](/packages/core).
+The event types (`IBusEvent`, `IBusEventCreator`, `IBusEventGroup`, `SelfDispatchingEvents`), `isBusEvent`, and `EventOptions` come from [`@busly/core`](/packages/core).
 
 ## Out of scope
 
-- No state storage. SignalStore features live in [`@busly/ngrx`](/packages/ngrx).
-- No listen-all form.
-- No parent scopes: main use case is cross-context, and in-app boundaries are covered by existing libraries.
+This package sends and receives events, but it doesn't store state; the SignalStore features live in [`@busly/ngrx`](/packages/ngrx). There won't be a "listen to everything" form either.
+
+Parent scopes are also left out on purpose. The main use case is events coming from other browsing contexts, and boundaries inside a single application are already well covered by existing libraries.
 
 ## Related packages
 

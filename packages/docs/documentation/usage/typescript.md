@@ -1,6 +1,6 @@
 # TypeScript
 
-Plain TypeScript / JavaScript uses [`@busly/js`](/packages/js). No framework, no DI, no RxJS: functions and callbacks.
+For plain TypeScript or JavaScript projects, use [`@busly/js`](/packages/js). It has no framework, dependency injection, or RxJS involved, just functions and callbacks.
 
 ## Installation
 
@@ -20,15 +20,15 @@ bun add @busly/js @busly/core @busly/events
 
 :::
 
-Combined size: under 2 KB in the browser.
+Together, these three packages weigh less than 2 KB in the browser.
 
-Examples use the `counterPageEvents` group from [Define events](/documentation/usage#define-events).
+The examples on this page use the `counterPageEvents` group from [Define events](/documentation/usage#define-events).
 
 ## Dispatching events
 
 ### Self-dispatching group
 
-`createDispatcher` turns a group into one function per event:
+The most convenient way to send events is `createDispatcher`, which turns an event group into an object with one function per event:
 
 ```ts
 import { createDispatcher } from '@busly/js';
@@ -41,22 +41,22 @@ counter.set(42);
 counter.loadSuccess({ count: 42 });
 ```
 
-Payload types come from the group: `counter.set('42')` doesn't compile, `counter.increment()` takes no argument.
+The payload types come straight from the group, so `counter.set('42')` won't compile, and `counter.increment()` doesn't accept an argument at all.
 
-Methods are plain closures, safe to pass around unbound:
+Each method is a plain closure rather than a class method, so you can destructure it and pass it around without worrying about `this`:
 
 ```ts
 const { increment } = counter;
 button.addEventListener('click', () => increment());
 ```
 
-Wrap them in an arrow when used as DOM listeners: passed directly, the DOM `Event` becomes the payload and fails to clone.
+Notice the arrow function in that listener. If you passed `increment` directly, the DOM would call it with the `Event` object, which would become the payload and fail to clone.
 
-Create the dispatcher once, at module level or per component.
+You only need to create a dispatcher once, either at module level or once per component.
 
 ### Single event
 
-`dispatch` sends one event built by any creator:
+When you already have an event object in hand, perhaps because the creator was picked at runtime, `dispatch` sends it directly:
 
 ```ts
 import { dispatch } from '@busly/js';
@@ -64,11 +64,9 @@ import { dispatch } from '@busly/js';
 dispatch(counterPageEvents.set(42));
 ```
 
-Useful when the event comes from elsewhere, e.g. a creator picked at runtime.
-
 ### Source
 
-Both take options. `source` reaches every receiver as `event.source`:
+Both `createDispatcher` and `dispatch` accept options. The `source` option labels the sender, and every receiver sees it as `event.source`:
 
 ```ts
 const counter = createDispatcher(counterPageEvents, { source: 'shell' });
@@ -76,11 +74,11 @@ const counter = createDispatcher(counterPageEvents, { source: 'shell' });
 dispatch(counterPageEvents.set(42), { source: 'shell' });
 ```
 
-Default: `'busly-js'`.
+If you don't set it, the source is `'busly-js'`.
 
 ### Errors
 
-Non-cloneable payload → `DataCloneError`, thrown synchronously, event delivered nowhere:
+If a payload can't be cloned, the dispatch throws a `DataCloneError` right away, and the event isn't delivered anywhere:
 
 ```ts
 counter.loadSuccess({ count: 1, refresh: () => {} } as any); // throws DataCloneError
@@ -88,7 +86,7 @@ counter.loadSuccess({ count: 1, refresh: () => {} } as any); // throws DataClone
 
 ## Listening to events
 
-Listen through a **receiver**:
+To listen, create a **receiver** and register handlers on it:
 
 ```ts
 import { createReceiver } from '@busly/js';
@@ -103,11 +101,11 @@ off();              // removes this handler
 receiver.dispose(); // removes every handler of this receiver
 ```
 
-The handler gets the event plus envelope metadata (`type`, `payload`, `source`, `ts`, `v`), typed from the creator.
+The handler receives the event together with its envelope metadata (`type`, `payload`, `source`, `ts`, and `v`), all typed from the creator.
 
 ### Several events, one handler
 
-Pass an array. The event type narrows to the union:
+To handle more than one event with the same function, pass an array of creators. TypeScript narrows the event to a union, so you can branch on its type:
 
 ```ts
 receiver.on([counterPageEvents.increment, counterPageEvents.set], (event) => {
@@ -119,15 +117,15 @@ receiver.on([counterPageEvents.increment, counterPageEvents.set], (event) => {
 });
 ```
 
-Empty array throws.
+Passing an empty array throws an error, since there would be nothing to listen to.
 
 ### Cleanup
 
-- Each `on` / `lazy` returns its own unsubscribe. Calling it twice is safe.
-- `dispose()` removes only this receiver's handlers. Receiver stays usable.
-- Same handler registered twice = two independent subscriptions.
+Every call to `on` or `lazy` returns its own unsubscribe function, and calling it more than once is harmless. If you register the same handler twice, you get two independent subscriptions, each with its own unsubscribe.
 
-A receiver is a cheap cleanup scope. Use one per component / feature / lifecycle, dispose it at the end:
+`dispose()` removes all the handlers that receiver registered, and nothing else. Other receivers keep working, and the disposed receiver can still be used afterwards.
+
+Because receivers are cheap, a good habit is to create one per component, feature, or lifecycle, and dispose it when that scope ends:
 
 ```ts
 class CounterWidget {
@@ -149,16 +147,13 @@ class CounterWidget {
 
 ### Errors in handlers
 
-A throwing handler doesn't stop the others. The error is re-thrown in a microtask, so it still reaches `window.onerror` and error tracking.
+If a handler throws, the other handlers still run. The error isn't swallowed, though: it's re-thrown in a microtask, so it still reaches `window.onerror` and whatever error tracking you have in place.
 
 ## The on / lazy event handlers
 
-A receiver has two cohorts. Concept: [`on` and `lazy`](/documentation/usage#on-and-lazy).
+Receivers expose the two cohorts described in [`on` and `lazy`](/documentation/usage#on-and-lazy). Use `on` to apply state, and `lazy` for side effects that need to read that state.
 
-- `on` → apply state.
-- `lazy` → side effects that read that state.
-
-Order holds **across receivers**: every receiver in the app shares one core subscription per event type, which runs all `on` handlers, then all `lazy` handlers.
+What makes this work in `@busly/js` is that the order holds **across receivers**, not just within one. Every receiver in the application shares a single subscription per event type, and that subscription runs all the `on` handlers before any of the `lazy` ones. So your effects and your state can live in completely separate modules:
 
 ```ts
 const state = { count: 0 };
@@ -179,16 +174,17 @@ createDispatcher(counterPageEvents).set(42);
 // on: state.count = 42 → lazy: PUT 42
 ```
 
-Rules:
+There are a few things to keep in mind. Keep your `on` handlers synchronous, because a state write that happens after an `await` will land after the `lazy` handlers have run.
 
-- Keep `on` synchronous. Async writes in `on` land after `lazy` ran.
-- Handler added during delivery → waits for next event. Handler removed during delivery → skipped.
-- Dispatching inside a handler is fine: new event arrives after the current one finished both cohorts.
-- Order spans one copy of `@busly/js`. Microfrontends bundling their own copy order independently.
+Handlers added while an event is being delivered wait for the next event, and handlers removed during delivery are skipped.
+
+Dispatching from inside a handler is perfectly fine. The new event arrives once the current one has gone through both cohorts.
+
+Lastly, the order only spans one copy of `@busly/js`. Microfrontends that bundle their own copy order their handlers independently.
 
 ### Dispatch-only state
 
-Since the sender receives its own events, actions can dispatch instead of writing state. One path updates every context:
+Since the sender also receives its own events, your actions can dispatch an event instead of writing state directly. The `on` handler then becomes the single path that updates state in every context, including this one:
 
 ```ts
 const counter = createDispatcher(counterPageEvents);
@@ -202,11 +198,11 @@ createReceiver().on(counterPageEvents.set, ({ payload }) => {
 });
 ```
 
-Local state changes one microtask later.
+The trade-off is that local state updates one microtask later than it would with a direct write.
 
 ## Server-side rendering
 
-On the server, dispatch sends nothing and `on` / `lazy` return a no-op. Detection runs once per receiver and per `createDispatcher`, on every call for `dispatch`. Override when needed:
+On the server, dispatching sends nothing, and `on` and `lazy` return a function that does nothing. Receivers and dispatchers created with `createDispatcher` check the environment once, when they're created, while `dispatch` checks it on every call. If the detection gets it wrong for your setup, you can override it:
 
 ```ts
 createReceiver({ server: false });
@@ -214,4 +210,4 @@ createDispatcher(counterPageEvents, { server: true });
 dispatch(counterPageEvents.increment(), { server: false });
 ```
 
-Electron renderers have `window` → browser. Workers → browser.
+Electron renderers have a `window`, so they count as browser contexts, and so do workers.

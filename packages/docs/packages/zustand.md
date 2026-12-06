@@ -8,7 +8,7 @@
 
 > Reduce Busly events into a Zustand store, as a middleware (`busly`) or on an existing store (`busReducer`). Mirrors `withBusReducer` / `on` from [`@busly/ngrx`](/packages/ngrx).
 
-Guide: [React → Using on Zustand projects](/documentation/usage/react#using-on-zustand-projects).
+This page is the API reference. For a guided introduction, see [Using on Zustand projects](/documentation/usage/react#using-on-zustand-projects) in the React guide.
 
 ## Install
 
@@ -16,7 +16,7 @@ Guide: [React → Using on Zustand projects](/documentation/usage/react#using-on
 pnpm add @busly/zustand @busly/js @busly/core zustand
 ```
 
-Peers: [`@busly/js`](/packages/js), `@busly/core` (one copy per page), `zustand` 4+ (types only, nothing bundled). Works with vanilla stores too, no React needed.
+The peer dependencies are [`@busly/js`](/packages/js), `@busly/core` (installed once per page), and `zustand` 4 or newer. Only Zustand's types are used, so nothing from it ends up in the bundle. The package works with vanilla stores too, so React isn't required.
 
 ## `on`
 
@@ -26,11 +26,9 @@ function on<State, C extends IBusEventCreator[]>(
 ): CaseReducerResult<State, C>;
 ```
 
-Creates a case reducer: one or more creators, then the reducer. Mirrors `on` from [`@busly/ngrx`](/packages/ngrx).
+Creates a case reducer from one or more creators followed by the reducer. It mirrors `on` from [`@busly/ngrx`](/packages/ngrx), and like it, throws an error if no creator is given.
 
-- At least one creator, otherwise throws.
-- Reducer gets `(event, state)` and returns a partial, merged by `setState`.
-- Event is a `ReceivedEvent` from `@busly/js`: creator's event plus `source`, `ts`, `v`.
+The reducer receives `(event, state)` and returns a partial state, which `setState` merges in. The event is a `ReceivedEvent` from `@busly/js`, meaning the creator's event plus the `source`, `ts`, and `v` metadata.
 
 ## `busly`
 
@@ -41,7 +39,7 @@ const busly: <State, Mps, Mcs>(
 ) => StateCreator<State, Mps, Mcs>;
 ```
 
-Middleware. Wires cases at store creation.
+A middleware that wires the cases when the store is created.
 
 ```ts
 const useCounter = create<{ count: number }>()(
@@ -49,8 +47,7 @@ const useCounter = create<{ count: number }>()(
 );
 ```
 
-- Composes with other middleware (`devtools`, `persist`, `subscribeWithSelector`, …).
-- Lives as long as the store. No dispose; use `busReducer` for removable wiring.
+It composes with other middleware, such as `devtools`, `persist`, or `subscribeWithSelector`. The wiring lives as long as the store does and can't be removed; if you need to remove it later, use `busReducer` instead.
 
 ## `busReducer`
 
@@ -58,7 +55,7 @@ const useCounter = create<{ count: number }>()(
 function busReducer<State>(store: StoreApi<State>, ...cases: CaseReducerResult<State, IBusEventCreator[]>[]): () => void;
 ```
 
-Applies cases to an existing store (vanilla `createStore` or a `create` hook). Returns a dispose that removes every case it registered.
+Applies cases to an existing store, whether it's a vanilla `createStore` or a hook from `create`. It returns a function that removes every case it registered.
 
 ```ts
 const off = busReducer(useCounter, on(counterEvents.set, ({ payload }) => ({ count: payload })));
@@ -67,12 +64,11 @@ off();
 
 ## Behavior
 
-Both `busly` and `busReducer`:
+`busly` and `busReducer` behave the same way. Both listen in the `@busly/js` `on` cohort, and because Zustand's `setState` is synchronous, every `lazy` handler from `@busly/js`, in any receiver, reads the reduced state.
 
-- Listen in the `@busly/js` `on` cohort. `setState` is synchronous → every `@busly/js` `lazy` handler, in any receiver, reads reduced state.
-- Run cases in order. Two cases on one type: second sees first's result.
-- Order holds within one copy of `@busly/js`. Share it across microfrontends for cross-app order.
-- Server → no-op (same detection as `createReceiver`).
+Cases run in the order they were declared, so if two of them handle the same type, the second sees the result of the first.
+
+The ordering holds within a single copy of `@busly/js`, so microfrontends need to share that copy for it to hold across them. On the server, both do nothing, using the same detection as `createReceiver`.
 
 ## Types
 
@@ -88,7 +84,7 @@ interface CaseReducerResult<State, C extends IBusEventCreator[]> {
 }
 ```
 
-## vs `@busly/ngrx`
+## Compared with `@busly/ngrx`
 
 | `@busly/ngrx`                              | `@busly/zustand`                                         |
 | ------------------------------------------ | -------------------------------------------------------- |

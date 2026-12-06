@@ -8,7 +8,7 @@
 
 > NgRx SignalStore features for the bus. Mirrors `withReducer` / `on` / `withEventHandlers` from `@ngrx/signals/events`, without depending on it.
 
-Guide: [Angular → Using with signalStore](/documentation/usage/angular#using-with-signalstore).
+This page is the API reference. For a guided introduction, see [Using with signalStore](/documentation/usage/angular#using-with-signalstore) in the Angular guide.
 
 ## Install
 
@@ -16,7 +16,7 @@ Guide: [Angular → Using with signalStore](/documentation/usage/angular#using-w
 pnpm add @busly/ngrx @busly/angular @busly/core @ngrx/signals
 ```
 
-Peers: `@angular/core`, `@ngrx/signals` (core entry only, not `/events`), [`@busly/angular`](/packages/angular), `rxjs`.
+The peer dependencies are `@angular/core`, `@ngrx/signals` (only the core entry point, not `/events`), [`@busly/angular`](/packages/angular), and `rxjs`.
 
 ## `on`
 
@@ -26,11 +26,9 @@ function on<State extends object, C extends IBusEventCreator[]>(
 ): CaseReducerResult<State, C>;
 ```
 
-Creates a case reducer for `withBusReducer`: one or more creators, then the reducer. Mirrors NgRx `on`.
+Creates a case reducer for `withBusReducer`, taking one or more creators followed by the reducer. It mirrors NgRx's `on`, with one difference: at least one creator is required, and calling it without any throws an error, because Busly has no "listen to everything" mode.
 
-- At least one creator, otherwise throws. No listen-all.
-- Reducer gets `(event, state)`, event typed as the union of the creators' events.
-- Returns a partial state, a `PartialStateUpdater`, or an array of both.
+The reducer receives `(event, state)`, where the event is typed as the union of the creators' events. It can return a partial state, a `PartialStateUpdater`, or an array of both.
 
 ```ts
 on(counterEvents.set, ({ payload }) => ({ count: payload }));
@@ -46,13 +44,11 @@ function withBusReducer<State extends object>(
 ): SignalStoreFeature<{ state: State; props: {}; methods: {} }, EmptyFeatureResult>;
 ```
 
-SignalStore feature applying case reducers to Busly events. Mirrors NgRx `withReducer`, listening on the bus instead of `ReducerEvents`.
+A SignalStore feature that applies case reducers to Busly events. It mirrors NgRx's `withReducer`, but listens on the bus instead of `ReducerEvents`.
 
-- Listens with `BusEvents.on` → runs before every `lazy` listener, whatever the feature order.
-- Results applied with `patchState`; state read with `getState`, untracked.
-- Several case reducers for one type → run in declaration order.
-- Never re-dispatches the events it reduces.
-- Stops when the store's injector is destroyed.
+Reducers listen through `BusEvents.on`, so they always run before any `lazy` listener, whatever the order of features in the store. The state is read untracked with `getState`, and the result is applied with `patchState`. When several case reducers handle the same type, they run in the order they were declared.
+
+The feature never re-dispatches the events it reduces, and it stops listening when the store's injector is destroyed.
 
 ## `withBusEventHandlers`
 
@@ -62,9 +58,11 @@ function withBusEventHandlers<Input extends SignalStoreFeatureResult>(
 ): SignalStoreFeature<Input, EmptyFeatureResult>;
 ```
 
-SignalStore feature for side effects. Mirrors NgRx `withEventHandlers`, dispatching on the bus. `store` exposes state signals, props, methods, and is writable with `patchState`. Factory runs in `onInit`, in an injection context (`inject` as default parameters works).
+A SignalStore feature for side effects. It mirrors NgRx's `withEventHandlers`, but dispatches on the bus.
 
-What happens to each emitted value:
+The `store` argument exposes the state signals, props, and methods, and it can be written with `patchState`. The factory runs in `onInit`, inside an injection context, so using `inject` for default parameters works as expected.
+
+What happens to each emitted value depends on what it is:
 
 | Value                                                | Result                         |
 | ---------------------------------------------------- | ------------------------------ |
@@ -73,10 +71,9 @@ What happens to each emitted value:
 | Spread copy of a received event                      | New event → dispatched         |
 | Primitive, object without `payload`, `[event, config]` tuple | Ignored                |
 
-- Never touches the NgRx `Dispatcher`.
-- Spread copy with the same type → loop. Don't.
-- Each handler subscribed separately: an error ends that handler only (NgRx ends the whole feature). Error reported through RxJS.
-- Handlers torn down with the store's injector.
+The feature never touches the NgRx `Dispatcher`. Be careful with spread copies: since they count as new events, a copy that keeps the original type will loop.
+
+Each handler is subscribed on its own, so an error ends only the handler that failed, and RxJS reports it. NgRx, by contrast, ends every handler in the feature. All handlers are torn down when the store's injector is destroyed.
 
 ## Types
 
@@ -92,9 +89,9 @@ type CaseReducerResult<State extends object, C extends IBusEventCreator[]> = {
 };
 ```
 
-Same shape as NgRx `CaseReducerResult`.
+These have the same shape as NgRx's `CaseReducerResult`.
 
-## vs NgRx
+## Compared with NgRx
 
 | `@ngrx/signals/events`                   | `@busly/ngrx`                             |
 | ---------------------------------------- | ----------------------------------------- |
@@ -104,7 +101,7 @@ Same shape as NgRx `CaseReducerResult`.
 | `[event, { scope }]` tuples              | Not supported                             |
 | Handler error ends every handler         | Handler error ends that handler           |
 
-Don't use NgRx `withReducer` / `withEventHandlers` with Busly events. `withReducer` never sees them; `withEventHandlers` re-dispatches passed-through Busly events into NgRx (they lack NgRx's internal tag).
+Avoid using NgRx's own `withReducer` and `withEventHandlers` with Busly events. `withReducer` never sees them, and `withEventHandlers` re-dispatches any Busly event that's passed through into NgRx, because Busly events lack NgRx's internal tag.
 
 ## Public API
 
