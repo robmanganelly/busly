@@ -16,7 +16,7 @@
     "url": "git+https://github.com/robmanganelly/busly.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/core#readme",
+  "homepage": "https://busly.obsidiancodes.com/packages/core",
   "bugs": {
     "url": "https://github.com/robmanganelly/busly/issues"
   },

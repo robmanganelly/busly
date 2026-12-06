@@ -14,7 +14,7 @@
     "url": "git+https://github.com/robmanganelly/busly.git",
     "directory": "packages/js-adapter"
   },
-  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/js-adapter#readme",
+  "homepage": "https://busly.obsidiancodes.com/packages/js",
   "bugs": {
     "url": "https://github.com/robmanganelly/busly/issues"
   },

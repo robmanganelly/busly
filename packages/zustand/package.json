@@ -15,7 +15,7 @@
     "url": "git+https://github.com/robmanganelly/busly.git",
     "directory": "packages/zustand"
   },
-  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/zustand#readme",
+  "homepage": "https://busly.obsidiancodes.com/packages/zustand",
   "bugs": {
     "url": "https://github.com/robmanganelly/busly/issues"
   },

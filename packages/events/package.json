@@ -15,7 +15,7 @@
     "url": "git+https://github.com/robmanganelly/busly.git",
     "directory": "packages/events"
   },
-  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/events#readme",
+  "homepage": "https://busly.obsidiancodes.com/packages/events",
   "bugs": {
     "url": "https://github.com/robmanganelly/busly/issues"
   },
