@@ -1,0 +1,37 @@
+{
+  "name": "@wire/zustand",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@wire/core": "workspace:*",
+    "@wire/js": "workspace:*"
+  },
+  "peerDependencies": {
+    "zustand": ">=4"
+  },
+  "devDependencies": {
+    "@vitest/browser-playwright": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.0",
+    "zustand": "^5.0.0"
+  }
+}

@@ -504,6 +504,28 @@ importers:
         specifier: ^1.6.4
         version: 1.6.4(@algolia/client-search@5.65.1)(lightningcss@1.33.0)(postcss@8.5.34)(sass-embedded@1.108.2)(sass@1.108.2)(search-insights@2.17.3)(typescript@5.9.3)
 
+  packages/zustand:
+    dependencies:
+      '@wire/core':
+        specifier: workspace:*
+        version: link:../core
+      '@wire/js':
+        specifier: workspace:*
+        version: link:../js-adapter
+    devDependencies:
+      '@vitest/browser-playwright':
+        specifier: ^5.0.0
+        version: 5.1.2(playwright@1.65.2)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))(vitest@5.1.2)
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^5.0.0
+        version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))
+      zustand:
+        specifier: ^5.0.0
+        version: 5.1.0(@types/react@19.3.3)(react@19.3.1)
+
 packages:
 
   '@algolia/abtesting@1.31.1':
@@ -5197,6 +5219,24 @@ packages:
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
+  zustand@5.1.0:
+    resolution: {integrity: sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA==}
+    engines: {node: '>=12.20.0'}
+    peerDependencies:
+      '@types/react': '>=18.0.0'
+      immer: '>=9.0.6'
+      react: '>=18.0.0'
+      use-sync-external-store: '>=1.2.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      immer:
+        optional: true
+      react:
+        optional: true
+      use-sync-external-store:
+        optional: true
+
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
@@ -9431,5 +9471,10 @@ snapshots:
   zod@4.4.3: {}
 
   zod@4.6.7: {}
+
+  zustand@5.1.0(@types/react@19.3.3)(react@19.3.1):
+    optionalDependencies:
+      '@types/react': 19.3.3
+      react: 19.3.1
 
   zwitch@2.0.4: {}

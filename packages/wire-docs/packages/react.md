@@ -97,7 +97,7 @@ useWireEvent(cartEvents.added, ({ payload }) => {
 });
 ```
 
-For state outside React (Zustand and similar), synchronous writes make `on` / `lazy` useful again. That will be a separate package, `@wire/zustand`.
+For state outside React (Zustand and similar), synchronous writes make `on` / `lazy` useful again. See [`@wire/zustand`](/packages/zustand).
 
 ## Server-side rendering
 
