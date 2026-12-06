@@ -19,7 +19,7 @@
     "@angular/forms": "~22.1.8",
     "@angular/platform-browser": "~22.1.8",
     "@angular/router": "~22.1.8",
-    "@busly/angular": "file:../../packages/ngx-adapter/dist/busly/angular",
+    "@busly/angular": "^0.1.0",
     "@busly/core": "workspace:*",
     "@busly/events": "workspace:*",
     "es-module-shims": "^2.8.0",

@@ -219,8 +219,8 @@ importers:
         specifier: ^22.3.0
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@busly/angular':
-        specifier: file:../../packages/ngx-adapter/dist/busly/angular
-        version: file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)
+        specifier: ^0.1.0
+        version: 0.1.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)
       '@busly/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -228,8 +228,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/events
       '@busly/ngrx':
-        specifier: file:../../packages/ngx-adapter/dist/busly/ngrx
-        version: file:packages/ngx-adapter/dist/busly/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core))(@busly/core@packages+core)(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(rxjs@7.8.2)
+        specifier: ^0.1.0
+        version: 0.1.0(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/angular@0.1.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core))(@busly/core@packages+core)(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(rxjs@7.8.2)
       '@ngrx/signals':
         specifier: ^22.0.1
         version: 22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -332,8 +332,8 @@ importers:
         specifier: ~22.1.8
         version: 22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@busly/angular':
-        specifier: file:../../packages/ngx-adapter/dist/busly/angular
-        version: file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@busly/core@packages+core)
+        specifier: ^0.1.0
+        version: 0.1.0(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@busly/core@packages+core)
       '@busly/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -1016,15 +1016,15 @@ packages:
   '@bufbuild/protobuf@2.17.0':
     resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
 
-  '@busly/angular@file:packages/ngx-adapter/dist/busly/angular':
-    resolution: {directory: packages/ngx-adapter/dist/busly/angular, type: directory}
+  '@busly/angular@0.1.0':
+    resolution: {integrity: sha512-R3+x5599WKqktYi12AZYtQKyA96O6oh1QlWq0N4+aCSONYr/T0FOa2y33oHgpzocP0fCG4BKNu4NDJAvFvy7cQ==}
     peerDependencies:
       '@angular/common': ^22.3.0
       '@angular/core': ^22.3.0
       '@busly/core': ^0.1.0
 
-  '@busly/ngrx@file:packages/ngx-adapter/dist/busly/ngrx':
-    resolution: {directory: packages/ngx-adapter/dist/busly/ngrx, type: directory}
+  '@busly/ngrx@0.1.0':
+    resolution: {integrity: sha512-/8WEPWSGPW/et9lsi1lO5MsXR8iNW0Y3EWvSMdHcJSa2HqQ3Zf/eJ1Ee0NobtZkO87oWxqxBdAXJa2cqnAYM/w==}
     peerDependencies:
       '@angular/core': ^22.3.0
       '@busly/angular': ^0.1.0
@@ -5951,22 +5951,22 @@ snapshots:
 
   '@bufbuild/protobuf@2.17.0': {}
 
-  '@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@busly/core@packages+core)':
+  '@busly/angular@0.1.0(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@busly/core@packages+core)':
     dependencies:
       '@angular/common': 22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)
       '@busly/core': link:packages/core
 
-  '@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)':
+  '@busly/angular@0.1.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)':
     dependencies:
       '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
       '@busly/core': link:packages/core
 
-  '@busly/ngrx@file:packages/ngx-adapter/dist/busly/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core))(@busly/core@packages+core)(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(rxjs@7.8.2)':
+  '@busly/ngrx@0.1.0(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/angular@0.1.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core))(@busly/core@packages+core)(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(rxjs@7.8.2)':
     dependencies:
       '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
-      '@busly/angular': file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)
+      '@busly/angular': 0.1.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)
       '@busly/core': link:packages/core
       '@ngrx/signals': 22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
       rxjs: 7.8.2

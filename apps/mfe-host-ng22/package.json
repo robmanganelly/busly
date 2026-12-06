@@ -19,10 +19,10 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@ngrx/signals": "^22.0.1",
-    "@busly/angular": "file:../../packages/ngx-adapter/dist/busly/angular",
+    "@busly/angular": "^0.1.0",
     "@busly/core": "workspace:*",
     "@busly/events": "workspace:*",
-    "@busly/ngrx": "file:../../packages/ngx-adapter/dist/busly/ngrx",
+    "@busly/ngrx": "^0.1.0",
     "es-module-shims": "^2.8.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

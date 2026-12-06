@@ -7,3 +7,7 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+minimumReleaseAgeExclude:
+  - '@busly/angular@0.1.0'
+  - '@busly/ngrx@0.1.0'
