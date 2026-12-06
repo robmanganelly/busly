@@ -7,13 +7,16 @@ export default defineConfig({
   lastUpdated: false,
   themeConfig: {
     nav: [
-      { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Guide', link: '/documentation/introduction' },
       { text: 'Packages', link: '/packages/core' },
     ],
     sidebar: [
       {
-        text: 'Introduction',
-        items: [{ text: 'Getting started', link: '/guide/getting-started' }],
+        text: 'Documentation',
+        items: [
+          { text: 'Introduction', link: '/documentation/introduction' },
+          { text: 'Install', link: '/documentation/install' },
+        ],
       },
       {
         text: 'Packages',

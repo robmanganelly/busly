@@ -1,5 +1,11 @@
 # `@busly/js`
 
+[![npm](https://img.shields.io/npm/v/@busly/js)](https://www.npmjs.com/package/@busly/js)
+[![weekly downloads](https://img.shields.io/npm/dw/@busly/js)](https://www.npmjs.com/package/@busly/js)
+[![monthly downloads](https://img.shields.io/npm/dm/@busly/js)](https://www.npmjs.com/package/@busly/js)
+[![types](https://img.shields.io/npm/types/@busly/js)](https://www.npmjs.com/package/@busly/js)
+[![bundle size](https://img.shields.io/bundlejs/size/@busly/js)](https://bundlejs.com/?q=@busly/js)
+
 > Framework-agnostic adapter for the Busly event bus (`@busly/core`).
 
 ## Busly Event Bus

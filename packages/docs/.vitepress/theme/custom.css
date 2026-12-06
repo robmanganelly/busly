@@ -1,0 +1,6 @@
+/* shields.io badges render inline, side by side */
+.vp-doc img[src^='https://img.shields.io'] {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}

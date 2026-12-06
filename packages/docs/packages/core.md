@@ -1,5 +1,11 @@
 # `@busly/core`
 
+[![npm](https://img.shields.io/npm/v/@busly/core)](https://www.npmjs.com/package/@busly/core)
+[![weekly downloads](https://img.shields.io/npm/dw/@busly/core)](https://www.npmjs.com/package/@busly/core)
+[![monthly downloads](https://img.shields.io/npm/dm/@busly/core)](https://www.npmjs.com/package/@busly/core)
+[![types](https://img.shields.io/npm/types/@busly/core)](https://www.npmjs.com/package/@busly/core)
+[![bundle size](https://img.shields.io/bundlejs/size/@busly/core)](https://bundlejs.com/?q=@busly/core)
+
 > Framework-agnostic event bus for same-origin browsing contexts: microfrontends on one page and separate tabs.
 
 ## API

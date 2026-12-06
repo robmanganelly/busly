@@ -1,5 +1,11 @@
 # `@busly/react`
 
+[![npm](https://img.shields.io/npm/v/@busly/react)](https://www.npmjs.com/package/@busly/react)
+[![weekly downloads](https://img.shields.io/npm/dw/@busly/react)](https://www.npmjs.com/package/@busly/react)
+[![monthly downloads](https://img.shields.io/npm/dm/@busly/react)](https://www.npmjs.com/package/@busly/react)
+[![types](https://img.shields.io/npm/types/@busly/react)](https://www.npmjs.com/package/@busly/react)
+[![bundle size](https://img.shields.io/bundlejs/size/@busly/react)](https://bundlejs.com/?q=@busly/react)
+
 > React hooks for the Busly event bus (`@busly/core`).
 
 Two hooks and an optional provider. Built directly on `@busly/core`, nothing else.

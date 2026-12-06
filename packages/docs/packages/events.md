@@ -1,5 +1,11 @@
 # `@busly/events`
 
+[![npm](https://img.shields.io/npm/v/@busly/events)](https://www.npmjs.com/package/@busly/events)
+[![weekly downloads](https://img.shields.io/npm/dw/@busly/events)](https://www.npmjs.com/package/@busly/events)
+[![monthly downloads](https://img.shields.io/npm/dm/@busly/events)](https://www.npmjs.com/package/@busly/events)
+[![types](https://img.shields.io/npm/types/@busly/events)](https://www.npmjs.com/package/@busly/events)
+[![bundle size](https://img.shields.io/bundlejs/size/@busly/events)](https://bundlejs.com/?q=@busly/events)
+
 > Tiny NgRx-shaped event creators (`eventGroup`, `type`). No dependencies.
 
 `eventGroup` and `type` produce `{ type, payload }` creators with a `.type` property. Event types are formatted `[Source] eventName`.

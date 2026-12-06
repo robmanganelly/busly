@@ -1,5 +1,11 @@
 # `@busly/ngrx`
 
+[![npm](https://img.shields.io/npm/v/@busly/ngrx)](https://www.npmjs.com/package/@busly/ngrx)
+[![weekly downloads](https://img.shields.io/npm/dw/@busly/ngrx)](https://www.npmjs.com/package/@busly/ngrx)
+[![monthly downloads](https://img.shields.io/npm/dm/@busly/ngrx)](https://www.npmjs.com/package/@busly/ngrx)
+[![types](https://img.shields.io/npm/types/@busly/ngrx)](https://www.npmjs.com/package/@busly/ngrx)
+[![bundle size](https://img.shields.io/bundlejs/size/@busly/ngrx)](https://bundlejs.com/?q=@busly/ngrx)
+
 > NgRx SignalStore features for the bus. Mirrors `withReducer` / `on` / `withEventHandlers` from `@ngrx/signals/events`, without depending on it.
 
 ## Install

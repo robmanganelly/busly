@@ -1,5 +1,11 @@
 # `@busly/angular`
 
+[![npm](https://img.shields.io/npm/v/@busly/angular)](https://www.npmjs.com/package/@busly/angular)
+[![weekly downloads](https://img.shields.io/npm/dw/@busly/angular)](https://www.npmjs.com/package/@busly/angular)
+[![monthly downloads](https://img.shields.io/npm/dm/@busly/angular)](https://www.npmjs.com/package/@busly/angular)
+[![types](https://img.shields.io/npm/types/@busly/angular)](https://www.npmjs.com/package/@busly/angular)
+[![bundle size](https://img.shields.io/bundlejs/size/@busly/angular)](https://bundlejs.com/?q=@busly/angular)
+
 > Angular adapter for the Busly event bus (`@busly/core`).
 
 ## Busly Event Bus

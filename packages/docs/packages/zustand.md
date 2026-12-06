@@ -1,5 +1,11 @@
 # `@busly/zustand`
 
+[![npm](https://img.shields.io/npm/v/@busly/zustand)](https://www.npmjs.com/package/@busly/zustand)
+[![weekly downloads](https://img.shields.io/npm/dw/@busly/zustand)](https://www.npmjs.com/package/@busly/zustand)
+[![monthly downloads](https://img.shields.io/npm/dm/@busly/zustand)](https://www.npmjs.com/package/@busly/zustand)
+[![types](https://img.shields.io/npm/types/@busly/zustand)](https://www.npmjs.com/package/@busly/zustand)
+[![bundle size](https://img.shields.io/bundlejs/size/@busly/zustand)](https://bundlejs.com/?q=@busly/zustand)
+
 > Reduce Busly events into a Zustand store, as a middleware (`busly`) or on an existing store (`busReducer`). Mirrors `withBusReducer` / `on` from [`@busly/ngrx`](/packages/ngrx).
 
 ## Install
