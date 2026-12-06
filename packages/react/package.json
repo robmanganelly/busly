@@ -1,6 +1,6 @@
 {
   "name": "@busly/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React hooks for the Busly event bus.",
   "keywords": [
     "event-bus",

@@ -1,6 +1,6 @@
 {
   "name": "@busly/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic event bus for microfrontends and multi-tab coordination over BroadcastChannel.",
   "keywords": [
     "event-bus",
