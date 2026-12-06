@@ -1,6 +1,6 @@
 {
   "name": "@busly/zustand",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Reduce Busly events into Zustand stores.",
   "keywords": [
     "event-bus",

@@ -1,6 +1,6 @@
 {
   "name": "@busly/angular",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Angular adapter for the Busly event bus.",
   "keywords": [
     "event-bus",
@@ -24,7 +24,7 @@
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
-    "@busly/core": "^0.1.0"
+    "@busly/core": "^0.1.2"
   },
   "sideEffects": false,
   "exports": {
