@@ -2,23 +2,24 @@
 
 ## What Busly is and what it is not
 
-The scope of Busly is to pass messages between parts of the application that would otherwise not be able to communicate with each other. Busly is not a shared state solution. If you find yourself in a situation where you need to share large pieces of state between non-compatible parts of the application, you should consider revisiting your architecture.
+Busly exists to pass messages between parts of an application that would otherwise have no way of communicating. It is not a shared state solution. If you find yourself needing to share large pieces of state between incompatible parts of your application, that's usually a sign the architecture deserves a second look.
 
-## Architecture Decisions
+## Architecture decisions
 
-Any consumer of the package should be aware of the following architecture decisions, as they become implicit part of the contract.
+A couple of design decisions are worth knowing about before you use Busly, because they become an implicit part of its contract.
 
-### Don't making the event processing logic responsible for validating payloads.
+### Busly doesn't validate payloads
 
-Busly checks the signature of the envelope, but it cannot check that the payload that application A sent is the same that application B is expecting.
-We delegated this responsibility to the consumers, so they can decide how to validate the payload and the event bus logic remains lean and focused on the core functionality.
-Consumers can decide later to extend adapters to validate the payloads, or hook validation logic onto their own event handlers.
+Busly checks that every message has the shape of a Busly envelope, but it has no way of knowing whether the payload application A sent matches what application B expects.
 
-### We treat busly events as untrusted data
+That responsibility is left to you, on purpose. It lets you decide how, and how strictly, payloads should be validated, while the event bus itself stays lean and focused on delivery. If you need validation, you can add it to your own event handlers, or extend an adapter to validate payloads before they reach them.
 
-The Bus is Frontend to Frontend communication, and, like any other code in the frontend, the bus itself, its events and payloads can be tampered with if the browser scope is compromised by a malicious script.
+### Busly events are untrusted data
 
-Any script that can read your application's memory can read the events and payloads.
-Treat the events as untrusted data, and validating the payloads as much as you consider necessary.
-Avoid sharing sensitive data through the bus, just like you would avoid storing it in localStorage or sessionStorage
+The bus carries messages from one part of the frontend to another, and like any other frontend code, it can be tampered with if a malicious script gets into the page. The bus itself, its events, and their payloads are all exposed in that case.
 
+Any script that can read your application's memory can also read the events and their payloads. So treat events as untrusted data, validate payloads as far as you consider necessary, and avoid sending sensitive data through the bus, just as you would avoid storing it in `localStorage` or `sessionStorage`.
+
+### Browser only
+
+Busly is built for the browser. On the server, every official adapter does nothing, because `@busly/core` keeps a single listener registry per JavaScript process, and a server rendering several requests at once would leak events between them. See [Server-side rendering](/documentation/usage#server-side-rendering) for details.

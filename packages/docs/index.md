@@ -14,15 +14,15 @@ hero:
 
 features:
   - title: Cross-context Communication
-    details: Same-origin micro-frontends and tabs, via BroadcastChannel.
+    details: Connect micro-frontends, tabs, and workers on the same origin, using the browser's BroadcastChannel.
   - title: Framework-agnostic
-    details: Minimal core package, with adapters for plain JS and popular frameworks.
+    details: A minimal core, with adapters for plain JavaScript, Angular, and React, and store integrations for NgRx and Zustand.
   - title: Type-safe events
-    details: Event creators for type-safe event handling.
+    details: Define your events once and get typed payloads everywhere they're sent or received.
   - title: Small bundle size
-    details: Minimal dependencies, keeping the bundle size small.
+    details: No dependencies beyond the core and your framework, so the bundle stays small.
   - title: Easy to use
-    details: Simple API, easy to integrate into your project.
+    details: Each adapter follows its framework's own patterns, so it fits right into your project.
   - title: Well-documented
-    details: Well-documented API, with examples and guides.
+    details: Guides for every framework, plus a complete API reference for each package.
 ---

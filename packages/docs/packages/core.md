@@ -34,7 +34,7 @@ Sends an event to every listener of `type`, both in the current context and in o
 
 `emit` wraps the payload in an envelope, `{ v, type, payload, ts: Date.now(), source }`, and clones it before doing anything else. If the payload can't be cloned, it throws a `DataCloneError` and nothing is delivered.
 
-Once the clone succeeds, the envelope is posted to the `BroadcastChannel` named `@busly/core` for other contexts, and the local handlers are queued. Delivery is never synchronous: `emit` returns before any handler runs.
+Once the clone succeeds, the envelope is posted to the `BroadcastChannel` named `@busly/core` for other contexts, and the local handlers are queued. Delivery is never synchronous: `emit` returns before any handler runs. Where `BroadcastChannel` isn't available, `emit` still delivers to handlers in the current context.
 
 ```ts
 emit('[Counter] set', 42, { source: 'counter-mfe' });

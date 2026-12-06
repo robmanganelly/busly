@@ -8,19 +8,15 @@
 
 ---
 
-**Busly** provides a **lightweight**, **framework-agnostic** communication channel
-for real world micro-frontends
-or applications with multi-tab, cross-context, same-origin workflows.
+**Busly** is a **lightweight**, **framework-agnostic** communication channel for real-world micro-frontends, and for any application with workflows that span several tabs or browsing contexts on the same origin.
 
-The term "real world" matters here.
+The words "real world" matter here.
 
-Micro-frontends are seen in the theory as breaking down a large application into smaller parts,
-but in the real world, they're often used the other way around, to bundle multiple applications together and make them look like they're one, even if that's not how they're actually built and designed.
+In theory, micro-frontends are about breaking a large application down into smaller parts. In practice, they're often used the other way around: to bundle several existing applications together so they look like one, even though they were never designed or built that way.
 
-When that happens it's very likely that you'll need to communicate with that other piece, but it's also very likely that it won't be possible because it will be written in a different framework.
-This is where **Busly** comes in.
+When that happens, sooner or later one of those pieces needs to talk to another. And quite often it can't, because the other piece is written in a different framework. This is the gap **Busly** fills.
 
-That communication could be expressed as events, and with **Busly** you could do it this way:
+That kind of communication is naturally expressed as events. With **Busly**, it looks like this. First, you define the events once, as a contract shared by both applications:
 
 ```ts
 // event group definition, shared contract between applications
@@ -34,6 +30,8 @@ const counterPageEvents = eventGroup({
 });
 ```
 
+Then one application, written in plain JavaScript, dispatches an event:
+
 ```ts
 // application A: pure javascript
 
@@ -42,12 +40,15 @@ const dispatch = createDispatcher(counterPageEvents);
 dispatch.set(42);
 ```
 
+And another application, written in Angular, listens for it:
+
 ```ts
 // application B: angular
 
-import { BuslyEvents } from "@busly/angular";
-import { inject } from "@angular/core";
+import { Component, inject } from "@angular/core";
 import { AsyncPipe } from "@angular/common";
+import { BusEvents } from "@busly/angular";
+import { map } from "rxjs";
 
 @Component({
   imports: [AsyncPipe],
@@ -55,23 +56,23 @@ import { AsyncPipe } from "@angular/common";
   template: ` <p>A's Count: {{ count | async }}</p> `,
 })
 export class CounterComponent {
-  private readonly events = inject(BuslyEvents);
-  protected readonly count = this.events.on(counterPageEvents.set);
+  private readonly events = inject(BusEvents);
+  protected readonly count = this.events.on(counterPageEvents.set).pipe(map(({ payload }) => payload));
 }
 ```
 
 ## Goals
 
-When building **Busly** I had the following goals in mind:
+I had a few goals in mind while building **Busly**:
 
-- **Small footprint**. Designed to be as small as possible. No dependencies unless strictly necessary.
-- **Framework-agnostic, easy to use API**. Adapters are designed to meet the framework's own patterns, so using them feels natural, the API tries to remain as consistent as possible
-- **Leverage native browser features**. Use native browser features to their full potential.
-- **Stable**. Reach and maintain a stable API that can be used in production, prevent breaking changes that would require updates to consumers.
+- **A small footprint.** Every package is kept as small as possible, with no dependencies unless they're strictly necessary.
+- **A framework-agnostic, easy-to-use API.** Each adapter follows its framework's own patterns, so using it feels natural, while the API stays as consistent as possible across frameworks.
+- **Native browser features.** Busly builds on what the browser already provides and tries to use it to its full potential.
+- **Stability.** The aim is to reach, and then keep, a stable API that can be used in production, avoiding breaking changes that would force consumers to update.
 
 ## Structure
 
-To achieve these goals, the suite is composed by small, focused packages that are needed (or not) depending on your application's needs.
+To meet these goals, Busly is split into small, focused packages. Which ones you need depends on your application:
 
 - [`@busly/core`](/packages/core)
 - [`@busly/events`](/packages/events)
@@ -81,4 +82,4 @@ To achieve these goals, the suite is composed by small, focused packages that ar
 - [`@busly/angular`](/packages/angular)
 - [`@busly/ngrx`](/packages/ngrx)
 
-Only install what you need. Each [Usage](/documentation/usage) guide lists the packages for its framework.
+Install only the ones you need. Each [Usage](/documentation/usage) guide lists the packages for its framework.

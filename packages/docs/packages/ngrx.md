@@ -16,7 +16,7 @@ This page is the API reference. For a guided introduction, see [Using with signa
 pnpm add @busly/ngrx @busly/angular @busly/core @ngrx/signals
 ```
 
-The peer dependencies are `@angular/core`, `@ngrx/signals` (only the core entry point, not `/events`), [`@busly/angular`](/packages/angular), and `rxjs`.
+The peer dependencies are `@angular/core`, `@ngrx/signals` 22 (only the core entry point, not `/events`), `@busly/core`, [`@busly/angular`](/packages/angular), and `rxjs`.
 
 ## `on`
 

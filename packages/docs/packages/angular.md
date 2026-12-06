@@ -16,7 +16,7 @@ This page is the API reference. For a guided introduction, see the [Angular guid
 pnpm add @busly/angular @busly/core
 ```
 
-The peer dependencies are `@angular/core` and `@angular/common` (version 22), `@busly/core`, and `rxjs`. The package doesn't depend on NgRx.
+The peer dependencies are `@angular/core` and `@angular/common` (version 22) and `@busly/core`. The package also uses `rxjs`, which every Angular application already has. It doesn't depend on NgRx.
 
 ## `BusDispatcher`
 

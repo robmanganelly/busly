@@ -61,11 +61,11 @@ Payloads travel between browsing contexts through `BroadcastChannel`, and that s
 
 First, a payload must be structured-cloneable. Functions, DOM nodes, and class instances that carry methods can't be cloned, so `dispatch` throws a `DataCloneError` when it meets one, and the event isn't delivered anywhere.
 
-Second, every receiver gets its own copy, taken at the moment of dispatch. This includes listeners in the same application as the sender. If the sender changes its data afterwards, copies that were already sent don't change with it.
+Second, receivers get a copy of the payload, taken at the moment of dispatch. That includes listeners in the sender's own application, which share a single copy among themselves. If the sender changes its data afterwards, copies that were already sent don't change with it.
 
 Third, the payload is all a receiver ever sees. Another microfrontend can't read your state, so put everything it needs into the payload, and dispatch after you've updated your own state.
 
-Finally, Busly never validates payloads. It checks that an incoming message has the shape of a Busly envelope, but what's inside is up to you. The reasoning is in [Scope](/documentation/scope-and-limitations#don-t-making-the-event-processing-logic-responsible-for-validating-payloads).
+Finally, Busly never validates payloads. It checks that an incoming message has the shape of a Busly envelope, but what's inside is up to you. The reasoning is in [Scope](/documentation/scope-and-limitations#busly-doesn-t-validate-payloads).
 
 ## What a receiver gets
 
@@ -134,4 +134,4 @@ Within your origin, Busly trusts every script. Any code running there can dispat
 
 This means you should dispatch from code that runs in the browser, such as event handlers, `useEffect`, `afterNextRender`, or `connectedCallback`. It also means state that comes from Busly events will never appear in server-rendered HTML. If the server needs to render some state, load it the usual way.
 
-Adapters consider the environment a server when there is no `window` and the code isn't running in a worker. Workers are real Busly contexts, so they work normally.
+`@busly/js`, `@busly/react`, and `@busly/zustand` consider the environment a server when there is no `window` and the code isn't running in a worker, while `@busly/angular` relies on Angular's own platform check. Either way, workers are real Busly contexts, so they work normally.
