@@ -1,20 +1,20 @@
 import { useContext, useMemo } from "react";
-import { detectServer, emit, type EventOptions, type IWireEventGroup, type SelfDispatchingEvents } from "@wire/core";
-import { WireContext } from "./context.js";
+import { detectServer, emit, type EventOptions, type IBusEventGroup, type SelfDispatchingEvents } from "@busly/core";
+import { BusContext } from "./context.js";
 
 /**
- * Self-dispatching events for a group, like `injectWireDispatch` in `@wire/angular`.
+ * Self-dispatching events for a group, like `injectBusDispatch` in `@busly/angular`.
  * Stable while `events` and `source` are: safe in deps and `memo` props.
  * Define groups at module level, an inline literal is a new group each render.
  *
- * `source`: `options.source` > nearest `WireProvider` > `'wire-react'`.
+ * `source`: `options.source` > nearest `BusProvider` > `'busly-react'`.
  * No-op on the server (render bodies, server actions).
  */
-export function useWireDispatch<EventGroup extends IWireEventGroup>(
+export function useBusDispatch<EventGroup extends IBusEventGroup>(
   events: EventGroup,
   options?: EventOptions,
 ): SelfDispatchingEvents<EventGroup> {
-  const ctx = useContext(WireContext);
+  const ctx = useContext(BusContext);
   const source = options?.source ?? ctx.source;
 
   return useMemo(() => {

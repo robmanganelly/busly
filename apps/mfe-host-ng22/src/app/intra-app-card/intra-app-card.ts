@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { injectWireDispatch, WireEvents } from '@wire/angular';
+import { injectBusDispatch, BusEvents } from '@busly/angular';
 import { counterEvents } from '../counter-events';
 
 @Component({
@@ -23,8 +23,8 @@ import { counterEvents } from '../counter-events';
   `,
 })
 export class IntraAppCard {
-  private readonly events = inject(WireEvents);
-  protected readonly dispatch = injectWireDispatch(counterEvents);
+  private readonly events = inject(BusEvents);
+  protected readonly dispatch = injectBusDispatch(counterEvents);
 
   /** Decoupled from the store: own state, driven only by '[Counter] add' and '[Counter] rest'. */
   protected readonly count = signal(0);

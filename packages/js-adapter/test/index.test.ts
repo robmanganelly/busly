@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import type { IWireEventCreator } from "@wire/core";
+import type { IBusEventCreator } from "@busly/core";
 import { createDispatcher, createReceiver, dispatch, type Receiver } from "../src/index.ts";
 
 // inline creator: adapters match by shape, no event library needed
@@ -33,7 +33,7 @@ test("self-dispatching group delivers typed payload plus envelope meta", async (
   expect(got).toEqual([[5, "tab-a"]]);
 });
 
-test("source defaults to wire-js", async () => {
+test("source defaults to busly-js", async () => {
   const a = creator<number>(uid("a"));
   const got: string[] = [];
   rx().on(a, (e) => got.push(e.source));
@@ -41,7 +41,7 @@ test("source defaults to wire-js", async () => {
   dispatch(a(1));
   createDispatcher({ a }).a(2);
   await flush();
-  expect(got).toEqual(["wire-js", "wire-js"]);
+  expect(got).toEqual(["busly-js", "busly-js"]);
 });
 
 test("every on handler runs before any lazy handler, regardless of subscription order", async () => {
@@ -90,7 +90,7 @@ test("one handler for several creators, duplicate types deduped", async () => {
   const a = creator<number>(uid("a"));
   const b = creator<string>(uid("b"));
   const got: unknown[] = [];
-  rx().on([a, a, b] as IWireEventCreator[], (e) => got.push(e.payload));
+  rx().on([a, a, b] as IBusEventCreator[], (e) => got.push(e.payload));
 
   dispatch(a(1));
   dispatch(b("x"));

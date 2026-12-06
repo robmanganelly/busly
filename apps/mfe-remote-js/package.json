@@ -15,8 +15,8 @@
     "tailwindcss": "^4.3.5"
   },
   "dependencies": {
-    "@wire/core": "workspace:*",
-    "@wire/events": "workspace:*",
-    "@wire/js": "workspace:*"
+    "@busly/core": "workspace:*",
+    "@busly/events": "workspace:*",
+    "@busly/js": "workspace:*"
   }
 }

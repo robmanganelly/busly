@@ -1,8 +1,8 @@
 import { act, createElement, StrictMode, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
-import { emit, type IWireEventCreator } from "@wire/core";
-import { useWireDispatch, useWireEvent, WireProvider, type EventHandler } from "../src/index.ts";
+import { emit, type IBusEventCreator } from "@busly/core";
+import { useBusDispatch, useBusEvent, BusProvider, type EventHandler } from "../src/index.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -26,36 +26,36 @@ afterEach(async () => {
   for (const r of roots.splice(0)) await act(async () => r.unmount());
 });
 
-function Listen<C extends IWireEventCreator>({ events, handler }: { events: C | readonly C[]; handler: EventHandler<C> }) {
-  useWireEvent(events, handler);
+function Listen<C extends IBusEventCreator>({ events, handler }: { events: C | readonly C[]; handler: EventHandler<C> }) {
+  useBusEvent(events, handler);
   return null;
 }
 
-test("useWireDispatch sends typed payload with default source", async () => {
+test("useBusDispatch sends typed payload with default source", async () => {
   const group = { add: creator<number>(uid("add")) };
   const got: unknown[] = [];
-  let send!: ReturnType<typeof useWireDispatch<typeof group>>;
+  let send!: ReturnType<typeof useBusDispatch<typeof group>>;
   function C() {
-    send = useWireDispatch(group);
-    useWireEvent(group.add, (e) => got.push([e.payload, e.source]));
+    send = useBusDispatch(group);
+    useBusEvent(group.add, (e) => got.push([e.payload, e.source]));
     return null;
   }
   await mount(createElement(C));
   send.add(5);
   await flush();
-  expect(got).toEqual([[5, "wire-react"]]);
+  expect(got).toEqual([[5, "busly-react"]]);
 });
 
-test("WireProvider sets source; options override it", async () => {
+test("BusProvider sets source; options override it", async () => {
   const group = { a: creator<number>(uid("a")) };
   const got: string[] = [];
   const sends: Array<{ a: (n: number) => void }> = [];
   function C({ source }: { source?: string }) {
-    sends.push(useWireDispatch(group, source ? { source } : undefined));
+    sends.push(useBusDispatch(group, source ? { source } : undefined));
     return null;
   }
   await mount(createElement(Listen, { events: group.a, handler: (e) => got.push(e.source) }));
-  await mount(createElement(WireProvider, { source: "shell" }, createElement(C), createElement(C, { source: "own" })));
+  await mount(createElement(BusProvider, { source: "shell" }, createElement(C), createElement(C, { source: "own" })));
   sends.forEach((s) => s.a(1));
   await flush();
   expect(got).toEqual(["shell", "own"]);
@@ -65,7 +65,7 @@ test("dispatcher is stable across renders", async () => {
   const group = { a: creator(uid("a")) };
   const seen = new Set<unknown>();
   function C({ n }: { n: number }) {
-    seen.add(useWireDispatch(group));
+    seen.add(useBusDispatch(group));
     return createElement("i", null, n);
   }
   const root = await mount(createElement(C, { n: 1 }));
@@ -109,7 +109,7 @@ test("StrictMode double mount delivers once", async () => {
 
 test("empty creator list throws", () => {
   function C() {
-    useWireEvent([], () => {});
+    useBusEvent([], () => {});
     return null;
   }
   expect(() => C()).toThrow(/at least one/);

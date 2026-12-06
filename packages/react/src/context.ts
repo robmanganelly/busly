@@ -1,20 +1,20 @@
 import { createContext, createElement, useMemo, type ReactNode } from "react";
-import type { EventOptions } from "@wire/core";
+import type { EventOptions } from "@busly/core";
 
-export const DEFAULT_SOURCE = "wire-react";
+export const DEFAULT_SOURCE = "busly-react";
 
 /** Default value: no provider needed. */
-export const WireContext = createContext<EventOptions>({ source: DEFAULT_SOURCE });
+export const BusContext = createContext<EventOptions>({ source: DEFAULT_SOURCE });
 
-export interface WireProviderProps extends EventOptions {
+export interface BusProviderProps extends EventOptions {
   children?: ReactNode;
 }
 
 /**
- * Optional. Sets `source` for every `useWireDispatch` below it.
+ * Optional. Sets `source` for every `useBusDispatch` below it.
  * Value is memoized on `source`: consumers re-render only when it changes.
  */
-export function WireProvider({ source = DEFAULT_SOURCE, children }: WireProviderProps) {
+export function BusProvider({ source = DEFAULT_SOURCE, children }: BusProviderProps) {
   const value = useMemo<EventOptions>(() => ({ source }), [source]);
-  return createElement(WireContext.Provider, { value }, children);
+  return createElement(BusContext.Provider, { value }, children);
 }

@@ -1,16 +1,16 @@
 import { useEffect, useInsertionEffect, useRef } from "react";
-import { subscribe, type Envelope, type IWireEventCreator } from "@wire/core";
+import { subscribe, type Envelope, type IBusEventCreator } from "@busly/core";
 
 /** Delivered event: the creator's event shape plus envelope metadata (`source`, `ts`, `v`). */
-export type ReceivedEvent<C extends IWireEventCreator> = Envelope<ReturnType<C>["payload"]> & ReturnType<C>;
+export type ReceivedEvent<C extends IBusEventCreator> = Envelope<ReturnType<C>["payload"]> & ReturnType<C>;
 
-export type EventHandler<C extends IWireEventCreator> = (event: ReceivedEvent<C>) => void;
+export type EventHandler<C extends IBusEventCreator> = (event: ReceivedEvent<C>) => void;
 
 // can't appear in a sane event type; joins types into one effect dep
 const SEP = "\u0000";
 
 /**
- * Listens to wire events while the component is mounted.
+ * Listens to bus events while the component is mounted.
  *
  * - One core subscription per event type. Resubscribes only when the set of types changes:
  *   a new handler or a new creators array each render costs nothing.
@@ -19,9 +19,9 @@ const SEP = "\u0000";
  *   visible to later handlers. Use the payload, or `useEffect` on the state you set.
  * - Effects never run on the server, so this registers nothing there.
  */
-export function useWireEvent<C extends IWireEventCreator>(events: C | readonly C[], handler: EventHandler<C>): void {
-  const list: readonly IWireEventCreator[] = Array.isArray(events) ? events : [events as C];
-  if (list.length === 0) throw new Error("useWireEvent() requires at least one event creator");
+export function useBusEvent<C extends IBusEventCreator>(events: C | readonly C[], handler: EventHandler<C>): void {
+  const list: readonly IBusEventCreator[] = Array.isArray(events) ? events : [events as C];
+  if (list.length === 0) throw new Error("useBusEvent() requires at least one event creator");
 
   // dedupe: listing a type twice delivers each event once
   const key = [...new Set(list.map((e) => e.type))].join(SEP);

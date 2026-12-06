@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { injectWireDispatch } from '@wire/angular';
+import { injectBusDispatch } from '@busly/angular';
 import { counterEvents } from './counter-events';
 import { CounterStore } from './counter-store';
 import { IntraAppCard } from './intra-app-card/intra-app-card';
@@ -43,7 +43,7 @@ const REMOTES = ['mfe-remote-ng21', 'mfe-remote-js'] as const;
 export class App {
   protected readonly title = signal('mfe-host-ng22');
   protected readonly counter = inject(CounterStore);
-  protected readonly dispatch = injectWireDispatch(counterEvents);
+  protected readonly dispatch = injectBusDispatch(counterEvents);
   private readonly federation = inject(FEDERATION);
 
   constructor() {

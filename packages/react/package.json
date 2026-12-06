@@ -1,5 +1,5 @@
 {
-  "name": "@wire/react",
+  "name": "@busly/react",
   "version": "0.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,7 +20,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@wire/core": "workspace:*"
+    "@busly/core": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18"

@@ -9,10 +9,10 @@ export default withNativeFederation({
 
   //shareScope: autoShareScope({level: 'minor'}),
 
-  // Only the wire bus is shared: one @wire/core instance (one registry) for the whole page.
+  // Only the bus is shared: one @busly/core instance (one registry) for the whole page.
   // Everything else (Angular, NgRx, adapters) stays bundled per MFE.
   shared: {
-    '@wire/core': { singleton: true, strictVersion: false, requiredVersion: '*' },
+    '@busly/core': { singleton: true, strictVersion: false, requiredVersion: '*' },
   },
 
   //sharedMappings: mappingsFromWorkspace({ singleton: true }).filter(['@my-org/*']).get(),

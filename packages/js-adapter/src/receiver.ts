@@ -1,9 +1,9 @@
-import { detectServer, subscribe, type EnvOptions, type Envelope, type IWireEventCreator } from "@wire/core";
+import { detectServer, subscribe, type EnvOptions, type Envelope, type IBusEventCreator } from "@busly/core";
 
 /** Delivered event: the creator's event shape plus envelope metadata (`source`, `ts`, `v`). */
-export type ReceivedEvent<C extends IWireEventCreator> = Envelope<ReturnType<C>["payload"]> & ReturnType<C>;
+export type ReceivedEvent<C extends IBusEventCreator> = Envelope<ReturnType<C>["payload"]> & ReturnType<C>;
 
-export type EventHandler<C extends IWireEventCreator> = (event: ReceivedEvent<C>) => void;
+export type EventHandler<C extends IBusEventCreator> = (event: ReceivedEvent<C>) => void;
 
 type AnyHandler = (event: Envelope) => void;
 type Cohort = "on" | "lazy";
@@ -17,9 +17,9 @@ interface Bridge {
 
 export interface Receiver {
   /** First cohort. Prefer for state updates. @returns unsubscribe */
-  on<C extends IWireEventCreator>(events: C | readonly C[], handler: EventHandler<C>): () => void;
+  on<C extends IBusEventCreator>(events: C | readonly C[], handler: EventHandler<C>): () => void;
   /** Second cohort. Prefer for side effects. @returns unsubscribe */
-  lazy<C extends IWireEventCreator>(events: C | readonly C[], handler: EventHandler<C>): () => void;
+  lazy<C extends IBusEventCreator>(events: C | readonly C[], handler: EventHandler<C>): () => void;
   /** Removes this receiver's handlers only; other receivers are untouched. The receiver stays usable. */
   dispose(): void;
 }
@@ -27,7 +27,7 @@ export interface Receiver {
 /**
  * Runs handlers from a snapshot: added mid-delivery → wait for next event;
  * removed mid-delivery → skipped. A throwing handler is reported async
- * and never stops the others (same as RxJS `Subject.next` in @wire/angular).
+ * and never stops the others (same as RxJS `Subject.next` in @busly/angular).
  */
 function run(handlers: Set<AnyHandler>, event: Envelope): void {
   for (const hd of [...handlers]) {
@@ -71,7 +71,7 @@ function release(type: string, bridge: Bridge): void {
 }
 
 /**
- * Listens to wire events.
+ * Listens to bus events.
  *
  * Guarantee: for each event, every `on` handler runs before any `lazy` handler,
  * across ALL receivers, regardless of subscription order: receivers share one
@@ -81,7 +81,7 @@ function release(type: string, bridge: Bridge): void {
  * Create as many as you like (e.g. one per component).
  *
  * Limit: the guarantee spans one copy of this module. Separately bundled copies
- * (e.g. microfrontends each shipping their own @wire/js) order independently.
+ * (e.g. microfrontends each shipping their own @busly/js) order independently.
  *
  * SSR: on the server `on`/`lazy` register nothing and return a no-op.
  */
@@ -89,8 +89,8 @@ export function createReceiver(options?: EnvOptions): Receiver {
   const isServer = options?.server ?? detectServer();
   const scope = new Set<() => void>();
 
-  function listen(cohort: Cohort, events: IWireEventCreator | readonly IWireEventCreator[], handler: AnyHandler): () => void {
-    const list = Array.isArray(events) ? events : [events as IWireEventCreator];
+  function listen(cohort: Cohort, events: IBusEventCreator | readonly IBusEventCreator[], handler: AnyHandler): () => void {
+    const list = Array.isArray(events) ? events : [events as IBusEventCreator];
     if (list.length === 0) throw new Error(`receiver.${cohort}() requires at least one event creator`);
     if (isServer) return () => {};
 

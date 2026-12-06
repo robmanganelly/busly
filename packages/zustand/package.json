@@ -1,5 +1,5 @@
 {
-  "name": "@wire/zustand",
+  "name": "@busly/zustand",
   "version": "0.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,8 +22,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@wire/core": "workspace:*",
-    "@wire/js": "workspace:*"
+    "@busly/core": "workspace:*",
+    "@busly/js": "workspace:*"
   },
   "peerDependencies": {
     "zustand": ">=4"

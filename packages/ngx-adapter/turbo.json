@@ -7,36 +7,36 @@
     },
     "build:adapter": {
       "dependsOn": ["^build"],
-      "inputs": ["projects/wire/ngx-adapter/**", "!projects/wire/ngx-adapter/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
-      "outputs": ["dist/wire/angular/**"]
+      "inputs": ["projects/busly/ngx-adapter/**", "!projects/busly/ngx-adapter/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
+      "outputs": ["dist/busly/angular/**"]
     },
     "build:signals": {
       "dependsOn": ["build:adapter"],
-      "inputs": ["projects/wire/ngx-signals/**", "!projects/wire/ngx-signals/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
-      "outputs": ["dist/wire/ngrx/**"]
+      "inputs": ["projects/busly/ngx-signals/**", "!projects/busly/ngx-signals/**/*.spec.ts", "angular.json", "tsconfig.json", "package.json"],
+      "outputs": ["dist/busly/ngrx/**"]
     },
     "test": {
       "dependsOn": ["test:adapter", "test:signals"]
     },
     "test:adapter": {
       "dependsOn": ["^build"],
-      "inputs": ["projects/wire/ngx-adapter/**", "angular.json", "tsconfig.json", "package.json"],
+      "inputs": ["projects/busly/ngx-adapter/**", "angular.json", "tsconfig.json", "package.json"],
       "outputs": []
     },
     "test:signals": {
       "dependsOn": ["build:adapter"],
-      "inputs": ["projects/wire/ngx-signals/**", "angular.json", "tsconfig.json", "package.json"],
+      "inputs": ["projects/busly/ngx-signals/**", "angular.json", "tsconfig.json", "package.json"],
       "outputs": []
     },
     "lint": {
       "dependsOn": ["lint:adapter", "lint:signals"]
     },
     "lint:adapter": {
-      "inputs": ["projects/wire/ngx-adapter/src/**", "$TURBO_ROOT$/.oxlintrc.json"],
+      "inputs": ["projects/busly/ngx-adapter/src/**", "$TURBO_ROOT$/.oxlintrc.json"],
       "outputs": []
     },
     "lint:signals": {
-      "inputs": ["projects/wire/ngx-signals/src/**", "$TURBO_ROOT$/.oxlintrc.json"],
+      "inputs": ["projects/busly/ngx-signals/src/**", "$TURBO_ROOT$/.oxlintrc.json"],
       "outputs": []
     }
   }

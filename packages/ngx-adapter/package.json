@@ -4,13 +4,13 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build:adapter": "ng build @wire/angular",
-    "build:signals": "ng build @wire/ngrx",
-    "lint:adapter": "oxlint projects/wire/ngx-adapter/src",
-    "lint:signals": "oxlint projects/wire/ngx-signals/src",
-    "watch": "ng build @wire/angular --watch --configuration development",
-    "test:adapter": "ng test @wire/angular --watch=false",
-    "test:signals": "ng test @wire/ngrx --watch=false"
+    "build:adapter": "ng build @busly/angular",
+    "build:signals": "ng build @busly/ngrx",
+    "lint:adapter": "oxlint projects/busly/ngx-adapter/src",
+    "lint:signals": "oxlint projects/busly/ngx-signals/src",
+    "watch": "ng build @busly/angular --watch --configuration development",
+    "test:adapter": "ng test @busly/angular --watch=false",
+    "test:signals": "ng test @busly/ngrx --watch=false"
   },
   "private": true,
   "packageManager": "pnpm@12.27.0",
@@ -21,7 +21,7 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
-    "@wire/core": "workspace:*",
+    "@busly/core": "workspace:*",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

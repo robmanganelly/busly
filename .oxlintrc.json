@@ -13,28 +13,28 @@
           {
             "paths": [
               {
-                "name": "@wire/js",
+                "name": "@busly/js",
                 "message": "Core must not import from adapters. Adapters depend on core."
               },
               {
-                "name": "@wire/angular",
+                "name": "@busly/angular",
                 "message": "Core must not import from adapters. Adapters depend on core."
               },
               {
-                "name": "@wire/ngrx",
+                "name": "@busly/ngrx",
                 "message": "Core must not import from adapters. Adapters depend on core."
               },
               {
-                "name": "@wire/react",
+                "name": "@busly/react",
                 "message": "Core must not import from adapters. Adapters depend on core."
               },
               {
-                "name": "@wire/zustand",
+                "name": "@busly/zustand",
                 "message": "Core must not import from adapters. Adapters depend on core."
               },
               {
-                "name": "@wire/events",
-                "message": "Core must not import from other wire packages."
+                "name": "@busly/events",
+                "message": "Core must not import from other Busly packages."
               }
             ]
           }

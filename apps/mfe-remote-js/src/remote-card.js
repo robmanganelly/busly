@@ -1,4 +1,4 @@
-import { createDispatcher, createReceiver } from '@wire/js';
+import { createDispatcher, createReceiver } from '@busly/js';
 import { counterEvents } from './counter-events.js';
 
 const dispatcher = createDispatcher(counterEvents, { source: 'mfe-remote-js' });

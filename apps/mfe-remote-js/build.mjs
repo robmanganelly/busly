@@ -71,7 +71,7 @@ function standaloneImportMap(raw) {
   return JSON.stringify(map, null, 2);
 }
 
-// Standalone page: shared deps (e.g. @wire/core) are bare imports, so inject the build's
+// Standalone page: shared deps (e.g. @busly/core) are bare imports, so inject the build's
 // import map, the way a federation host would provide it.
 async function withImportMap() {
   const html = await readFile('index.html', 'utf8');

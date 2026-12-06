@@ -19,9 +19,9 @@
     "@angular/forms": "~22.1.8",
     "@angular/platform-browser": "~22.1.8",
     "@angular/router": "~22.1.8",
-    "@wire/angular": "file:../../packages/ngx-adapter/dist/wire/angular",
-    "@wire/core": "workspace:*",
-    "@wire/events": "workspace:*",
+    "@busly/angular": "file:../../packages/ngx-adapter/dist/busly/angular",
+    "@busly/core": "workspace:*",
+    "@busly/events": "workspace:*",
     "es-module-shims": "^2.8.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

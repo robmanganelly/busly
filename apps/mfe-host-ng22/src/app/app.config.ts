@@ -1,12 +1,12 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideWireDispatcher } from '@wire/angular';
+import { provideBusDispatcher } from '@busly/angular';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideWireDispatcher({ source: 'mfe-host-ng22' }),
+    provideBusDispatcher({ source: 'mfe-host-ng22' }),
   ]
 };

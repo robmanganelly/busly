@@ -3,7 +3,7 @@
 import { provideBrowserGlobalErrorListeners } from '@angular/core';
 import { createApplication } from '@angular/platform-browser';
 import { createCustomElement } from '@angular/elements';
-import { provideWireDispatcher } from '@wire/angular';
+import { provideBusDispatcher } from '@busly/angular';
 import { RemoteWrapper } from './app/remote-wrapper/remote-wrapper';
 
 const TAG = 'mfe-remote-ng21';
@@ -12,7 +12,7 @@ if (!customElements.get(TAG)) {
   createApplication({
     providers: [
       provideBrowserGlobalErrorListeners(),
-      provideWireDispatcher({ source: 'mfe-remote-ng21' }),
+      provideBusDispatcher({ source: 'mfe-remote-ng21' }),
     ],
   })
     .then(({ injector }) => {

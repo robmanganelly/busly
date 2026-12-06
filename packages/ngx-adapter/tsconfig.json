@@ -4,8 +4,8 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@wire/angular": ["./dist/wire/angular"],
-      "@wire/ngrx": ["./dist/wire/ngrx"]
+      "@busly/angular": ["./dist/busly/angular"],
+      "@busly/ngrx": ["./dist/busly/ngrx"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
@@ -26,16 +26,16 @@
   "files": [],
   "references": [
     {
-      "path": "./projects/wire/ngx-adapter/tsconfig.lib.json"
+      "path": "./projects/busly/ngx-adapter/tsconfig.lib.json"
     },
     {
-      "path": "./projects/wire/ngx-adapter/tsconfig.spec.json"
+      "path": "./projects/busly/ngx-adapter/tsconfig.spec.json"
     },
     {
-      "path": "./projects/wire/ngx-signals/tsconfig.lib.json"
+      "path": "./projects/busly/ngx-signals/tsconfig.lib.json"
     },
     {
-      "path": "./projects/wire/ngx-signals/tsconfig.spec.json"
+      "path": "./projects/busly/ngx-signals/tsconfig.spec.json"
     }
   ]
 }

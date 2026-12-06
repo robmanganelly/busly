@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { injectWireDispatch, WireEvents } from '@wire/angular';
+import { injectBusDispatch, BusEvents } from '@busly/angular';
 import { counterEvents } from '../counter-events';
 
 @Component({
@@ -20,12 +20,12 @@ import { counterEvents } from '../counter-events';
   `,
 })
 export class RemoteCard {
-  private readonly events = inject(WireEvents);
+  private readonly events = inject(BusEvents);
   protected readonly count = signal(0);
-  protected readonly dispatch = injectWireDispatch(counterEvents);
+  protected readonly dispatch = injectBusDispatch(counterEvents);
 
   constructor() {
-    // Only wire events change the count: '[Counter] add' from any MFE.
+    // Only bus events change the count: '[Counter] add' from any MFE.
     this.events
       .on(counterEvents.add)
       .pipe(takeUntilDestroyed())

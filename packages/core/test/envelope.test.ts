@@ -57,7 +57,7 @@ describe("channel receive", () => {
     const received: unknown[] = [];
     offs.push(subscribe("remote:valid", (envelope) => received.push(envelope.payload)));
 
-    open("@wire/core").postMessage({ ...valid(), type: "remote:valid", payload: 42 });
+    open("@busly/core").postMessage({ ...valid(), type: "remote:valid", payload: 42 });
     await settle();
 
     expect(received).toEqual([42]);
@@ -66,7 +66,7 @@ describe("channel receive", () => {
   test("drops malformed messages on the namespaced channel", async () => {
     const received: unknown[] = [];
     offs.push(subscribe("remote:bad", (envelope) => received.push(envelope)));
-    const foreign = open("@wire/core");
+    const foreign = open("@busly/core");
 
     foreign.postMessage({ type: "remote:bad", payload: 1 });
     foreign.postMessage({ ...valid(), type: "remote:bad", ts: "now" });
@@ -80,7 +80,7 @@ describe("channel receive", () => {
     const received: unknown[] = [];
     offs.push(subscribe("remote:legacy", (envelope) => received.push(envelope)));
 
-    open("wire").postMessage({ ...valid(), type: "remote:legacy" });
+    open("busly").postMessage({ ...valid(), type: "remote:legacy" });
     await settle();
 
     expect(received).toEqual([]);

@@ -1,8 +1,8 @@
-import { detectServer, emit, type EnvOptions, type EventOptions, type IWireEvent, type IWireEventGroup, type SelfDispatchingEvents } from "@wire/core";
+import { detectServer, emit, type EnvOptions, type EventOptions, type IBusEvent, type IBusEventGroup, type SelfDispatchingEvents } from "@busly/core";
 
 export type DispatchOptions = EventOptions & EnvOptions;
 
-const DEFAULT_SOURCE = "wire-js";
+const DEFAULT_SOURCE = "busly-js";
 
 /**
  * Emits one event. No-op on the server.
@@ -11,20 +11,20 @@ const DEFAULT_SOURCE = "wire-js";
  * @param event - The event to dispatch.
  * @param options - The options for the dispatch. options.server checks the server environment. if not provided the server will be detected on every call to dispatch
  */
-export function dispatch(event: IWireEvent, options?: DispatchOptions): void {
+export function dispatch(event: IBusEvent, options?: DispatchOptions): void {
   if (options?.server ?? detectServer()) return;
   emit(event.type, event.payload, { source: options?.source ?? DEFAULT_SOURCE });
 }
 
 /**
- * Creates self-dispatching events for an event group, like `injectWireDispatch` in @wire/angular.
+ * Creates self-dispatching events for an event group, like `injectBusDispatch` in @busly/angular.
  * Methods are plain closures: safe to pass around unbound (`btn.onclick = d.reset`).
  *
  * @param events - The event group to create a dispatcher for.
  * @param options - The options for the dispatcher. options.server checks the server environment. if not provided the server will be detected on every call to dispatch
  * @returns A self-dispatching events for the event group.
  */
-export function createDispatcher<EventGroup extends IWireEventGroup>(
+export function createDispatcher<EventGroup extends IBusEventGroup>(
   events: EventGroup,
   options?: DispatchOptions,
 ): SelfDispatchingEvents<EventGroup> {

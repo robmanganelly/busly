@@ -1,5 +1,5 @@
 
-const CHANNEL_NAME = "@wire/core";
+const CHANNEL_NAME = "@busly/core";
 
 let channel: BroadcastChannel | null | undefined;
 

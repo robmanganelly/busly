@@ -6,17 +6,17 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "@wire/angular": {
+    "@busly/angular": {
       "projectType": "library",
-      "root": "projects/wire/ngx-adapter",
-      "sourceRoot": "projects/wire/ngx-adapter",
+      "root": "projects/busly/ngx-adapter",
+      "sourceRoot": "projects/busly/ngx-adapter",
       "prefix": "lib",
       "architect": {
         "build": {
           "builder": "@angular/build:library",
           "options": {
-            "tsConfig": "projects/wire/ngx-adapter/tsconfig.lib.json",
-            "outputPath": "dist/wire/angular"
+            "tsConfig": "projects/busly/ngx-adapter/tsconfig.lib.json",
+            "outputPath": "dist/busly/angular"
           },
           "configurations": {
             "production": {},
@@ -32,22 +32,22 @@
           "options": {
             "runner": "vitest",
             "browsers": ["ChromiumHeadless"],
-            "tsConfig": "projects/wire/ngx-adapter/tsconfig.spec.json"
+            "tsConfig": "projects/busly/ngx-adapter/tsconfig.spec.json"
           }
         }
       }
     },
-    "@wire/ngrx": {
+    "@busly/ngrx": {
       "projectType": "library",
-      "root": "projects/wire/ngx-signals",
-      "sourceRoot": "projects/wire/ngx-signals",
+      "root": "projects/busly/ngx-signals",
+      "sourceRoot": "projects/busly/ngx-signals",
       "prefix": "lib",
       "architect": {
         "build": {
           "builder": "@angular/build:library",
           "options": {
-            "tsConfig": "projects/wire/ngx-signals/tsconfig.lib.json",
-            "outputPath": "dist/wire/ngrx"
+            "tsConfig": "projects/busly/ngx-signals/tsconfig.lib.json",
+            "outputPath": "dist/busly/ngrx"
           },
           "configurations": {
             "production": {},
@@ -63,7 +63,7 @@
           "options": {
             "runner": "vitest",
             "browsers": ["ChromiumHeadless"],
-            "tsConfig": "projects/wire/ngx-signals/tsconfig.spec.json"
+            "tsConfig": "projects/busly/ngx-signals/tsconfig.spec.json"
           }
         }
       }

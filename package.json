@@ -1,5 +1,5 @@
 {
-  "name": "wire",
+  "name": "busly",
   "private": true,
   "packageManager": "pnpm@12.27.0",
   "engines": {

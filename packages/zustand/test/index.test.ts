@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from "vitest";
 import { createStore } from "zustand/vanilla";
 import { create } from "zustand";
-import { emit } from "@wire/core";
-import { createReceiver, type Receiver } from "@wire/js";
+import { emit } from "@busly/core";
+import { createReceiver, type Receiver } from "@busly/js";
 import { subscribeWithSelector } from "zustand/middleware";
-import { on, wire, wireReducer } from "../src/index.ts";
+import { on, busly, busReducer } from "../src/index.ts";
 
 function creator<P = void>(type: string) {
   const c = (payload: P) => ({ type, payload });
@@ -31,7 +31,7 @@ test("reducer updates the store; lazy subscribed first still reads reduced state
   receivers.push(rx);
   rx.lazy(set, () => seen.push(store.getState().count)); // before the reducer exists
 
-  cleanups.push(wireReducer(store, on(set, ({ payload }) => ({ count: payload }))));
+  cleanups.push(busReducer(store, on(set, ({ payload }) => ({ count: payload }))));
 
   emit(set.type, 7);
   await flush();
@@ -44,7 +44,7 @@ test("works with the hook store from create; cases for one type apply in order",
   const useCounter = create<{ count: number }>()(() => ({ count: 1 }));
 
   cleanups.push(
-    wireReducer(
+    busReducer(
       useCounter,
       on(inc, (_e, s) => ({ count: s.count + 1 })),
       on(inc, (_e, s) => ({ count: s.count * 10 })),
@@ -61,7 +61,7 @@ test("multi-creator case gets typed events plus envelope meta", async () => {
   const b = creator<number>(uid("b"));
   const store = createStore<{ log: string[] }>()(() => ({ log: [] }));
 
-  cleanups.push(wireReducer(store, on(a, b, (e, s) => ({ log: [...s.log, `${e.payload}:${e.source}`] }))));
+  cleanups.push(busReducer(store, on(a, b, (e, s) => ({ log: [...s.log, `${e.payload}:${e.source}`] }))));
 
   emit(a.type, 1, { source: "s1" });
   emit(b.type, 2, { source: "s2" });
@@ -72,7 +72,7 @@ test("multi-creator case gets typed events plus envelope meta", async () => {
 test("dispose stops reducing", async () => {
   const set = creator<number>(uid("set"));
   const store = createStore<{ count: number }>()(() => ({ count: 0 }));
-  const off = wireReducer(store, on(set, ({ payload }) => ({ count: payload })));
+  const off = busReducer(store, on(set, ({ payload }) => ({ count: payload })));
 
   off();
   emit(set.type, 5);
@@ -84,10 +84,10 @@ test("on() without creators throws", () => {
   expect(() => (on as (...a: unknown[]) => unknown)(() => ({}))).toThrow(/at least one/);
 });
 
-test("wire middleware reduces events into a create() store", async () => {
+test("busly middleware reduces events into a create() store", async () => {
   const set = creator<number>(uid("set"));
   const useCounter = create<{ count: number; bump: () => void }>()(
-    wire(
+    busly(
       (_set, get) => ({ count: 0, bump: () => emit(set.type, get().count + 1) }),
       on(set, ({ payload }) => ({ count: payload })),
     ),
@@ -98,10 +98,10 @@ test("wire middleware reduces events into a create() store", async () => {
   expect(useCounter.getState().count).toBe(1);
 });
 
-test("wire composes with other middleware", async () => {
+test("busly composes with other middleware", async () => {
   const set = creator<number>(uid("set"));
   const store = createStore<{ count: number }>()(
-    subscribeWithSelector(wire(() => ({ count: 0 }), on(set, ({ payload }) => ({ count: payload })))),
+    subscribeWithSelector(busly(() => ({ count: 0 }), on(set, ({ payload }) => ({ count: payload })))),
   );
   const seen: number[] = [];
   store.subscribe((s) => s.count, (c) => seen.push(c)); // subscribeWithSelector API survives

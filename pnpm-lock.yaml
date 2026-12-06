@@ -218,21 +218,21 @@ importers:
       '@angular/router':
         specifier: ^22.3.0
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@busly/angular':
+        specifier: file:../../packages/ngx-adapter/dist/busly/angular
+        version: file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)
+      '@busly/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@busly/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@busly/ngrx':
+        specifier: file:../../packages/ngx-adapter/dist/busly/ngrx
+        version: file:packages/ngx-adapter/dist/busly/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core))(@busly/core@packages+core)(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(rxjs@7.8.2)
       '@ngrx/signals':
         specifier: ^22.0.1
         version: 22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@wire/angular':
-        specifier: file:../../packages/ngx-adapter/dist/wire/angular
-        version: file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)
-      '@wire/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@wire/events':
-        specifier: workspace:*
-        version: link:../../packages/events
-      '@wire/ngrx':
-        specifier: file:../../packages/ngx-adapter/dist/wire/ngrx
-        version: file:packages/ngx-adapter/dist/wire/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core))(@wire/core@packages+core)(rxjs@7.8.2)
       es-module-shims:
         specifier: ^2.8.0
         version: 2.8.4
@@ -279,13 +279,13 @@ importers:
 
   apps/mfe-remote-js:
     dependencies:
-      '@wire/core':
+      '@busly/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@wire/events':
+      '@busly/events':
         specifier: workspace:*
         version: link:../../packages/events
-      '@wire/js':
+      '@busly/js':
         specifier: workspace:*
         version: link:../../packages/js-adapter
     devDependencies:
@@ -331,13 +331,13 @@ importers:
       '@angular/router':
         specifier: ~22.1.8
         version: 22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@angular/platform-browser@22.1.8(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@wire/angular':
-        specifier: file:../../packages/ngx-adapter/dist/wire/angular
-        version: file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@wire/core@packages+core)
-      '@wire/core':
+      '@busly/angular':
+        specifier: file:../../packages/ngx-adapter/dist/busly/angular
+        version: file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@busly/core@packages+core)
+      '@busly/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@wire/events':
+      '@busly/events':
         specifier: workspace:*
         version: link:../../packages/events
       es-module-shims:
@@ -396,6 +396,12 @@ importers:
         specifier: ^5.0.0
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))
 
+  packages/docs:
+    devDependencies:
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.65.1)(lightningcss@1.33.0)(postcss@8.5.34)(sass-embedded@1.108.2)(sass@1.108.2)(search-insights@2.17.3)(typescript@5.9.3)
+
   packages/events:
     devDependencies:
       '@vitest/browser-playwright':
@@ -410,7 +416,7 @@ importers:
 
   packages/js-adapter:
     dependencies:
-      '@wire/core':
+      '@busly/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -444,7 +450,7 @@ importers:
       '@angular/router':
         specifier: ^22.3.0
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@wire/core':
+      '@busly/core':
         specifier: workspace:*
         version: link:../core
       rxjs:
@@ -484,7 +490,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@wire/core':
+      '@busly/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -510,18 +516,12 @@ importers:
         specifier: ^5.0.0
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))
 
-  packages/wire-docs:
-    devDependencies:
-      vitepress:
-        specifier: ^1.6.4
-        version: 1.6.4(@algolia/client-search@5.65.1)(lightningcss@1.33.0)(postcss@8.5.34)(sass-embedded@1.108.2)(sass@1.108.2)(search-insights@2.17.3)(typescript@5.9.3)
-
   packages/zustand:
     dependencies:
-      '@wire/core':
+      '@busly/core':
         specifier: workspace:*
         version: link:../core
-      '@wire/js':
+      '@busly/js':
         specifier: workspace:*
         version: link:../js-adapter
     devDependencies:
@@ -1018,6 +1018,22 @@ packages:
 
   '@bufbuild/protobuf@2.17.0':
     resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
+
+  '@busly/angular@file:packages/ngx-adapter/dist/busly/angular':
+    resolution: {directory: packages/ngx-adapter/dist/busly/angular, type: directory}
+    peerDependencies:
+      '@angular/common': ^22.3.0
+      '@angular/core': ^22.3.0
+      '@busly/core': ^0.0.0
+
+  '@busly/ngrx@file:packages/ngx-adapter/dist/busly/ngrx':
+    resolution: {directory: packages/ngx-adapter/dist/busly/ngrx, type: directory}
+    peerDependencies:
+      '@angular/core': ^22.3.0
+      '@busly/angular': ^0.0.1
+      '@busly/core': ^0.0.0
+      '@ngrx/signals': ^22.0.0
+      rxjs: ^7.8.0
 
   '@chialab/cjs-to-esm@0.19.2':
     resolution: {integrity: sha512-si+dfCzglT+zh+4okOjA+BKnb2SfdmD81pEYW9qgtzWQbHSSai4niz7kd0Q7JtfHSMlttYkYw1TSybl1M7ETpA==}
@@ -3330,22 +3346,6 @@ packages:
 
   '@vueuse/shared@12.8.2':
     resolution: {integrity: sha512-dznP38YzxZoNloI0qpEfpkms8knDtaoQ6Y/sfS0L7Yki4zh40LFHEhur0odJC6xTHG5dxWVPiUWBXn+wCG2s5w==}
-
-  '@wire/angular@file:packages/ngx-adapter/dist/wire/angular':
-    resolution: {directory: packages/ngx-adapter/dist/wire/angular, type: directory}
-    peerDependencies:
-      '@angular/common': ^22.3.0
-      '@angular/core': ^22.3.0
-      '@wire/core': ^0.0.0
-
-  '@wire/ngrx@file:packages/ngx-adapter/dist/wire/ngrx':
-    resolution: {directory: packages/ngx-adapter/dist/wire/ngrx, type: directory}
-    peerDependencies:
-      '@angular/core': ^22.3.0
-      '@ngrx/signals': ^22.0.0
-      '@wire/angular': ^0.0.1
-      '@wire/core': ^0.0.0
-      rxjs: ^7.8.0
 
   '@yuku-toolchain/darwin-arm64@0.27.0':
     resolution: {integrity: sha512-A3v83rNyHWlnJeeMBsWggZ+RZDP2BEMHIiMk+j23LqtVch24MXwg8veflkQgZ2GtCtZOxcG+NkztnsSUS4rWEQ==}
@@ -5954,6 +5954,26 @@ snapshots:
 
   '@bufbuild/protobuf@2.17.0': {}
 
+  '@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@busly/core@packages+core)':
+    dependencies:
+      '@angular/common': 22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core': 22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)
+      '@busly/core': link:packages/core
+
+  '@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)':
+    dependencies:
+      '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
+      '@busly/core': link:packages/core
+
+  '@busly/ngrx@file:packages/ngx-adapter/dist/busly/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/angular@file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core))(@busly/core@packages+core)(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(rxjs@7.8.2)':
+    dependencies:
+      '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
+      '@busly/angular': file:packages/ngx-adapter/dist/busly/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@busly/core@packages+core)
+      '@busly/core': link:packages/core
+      '@ngrx/signals': 22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
+      rxjs: 7.8.2
+
   '@chialab/cjs-to-esm@0.19.2':
     dependencies:
       '@chialab/estransform': 0.20.1
@@ -7616,26 +7636,6 @@ snapshots:
       vue: 3.5.47(typescript@5.9.3)
     transitivePeerDependencies:
       - typescript
-
-  '@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(@wire/core@packages+core)':
-    dependencies:
-      '@angular/common': 22.1.8(@angular/core@22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/core': 22.1.8(@angular/compiler@22.1.8)(rxjs@7.8.2)
-      '@wire/core': link:packages/core
-
-  '@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)':
-    dependencies:
-      '@angular/common': 22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
-      '@wire/core': link:packages/core
-
-  '@wire/ngrx@file:packages/ngx-adapter/dist/wire/ngrx(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@ngrx/signals@22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@wire/angular@file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core))(@wire/core@packages+core)(rxjs@7.8.2)':
-    dependencies:
-      '@angular/core': 22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)
-      '@ngrx/signals': 22.0.1(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@wire/angular': file:packages/ngx-adapter/dist/wire/angular(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@wire/core@packages+core)
-      '@wire/core': link:packages/core
-      rxjs: 7.8.2
 
   '@yuku-toolchain/darwin-arm64@0.27.0':
     optional: true
