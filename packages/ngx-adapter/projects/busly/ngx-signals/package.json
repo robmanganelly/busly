@@ -1,11 +1,33 @@
 {
   "name": "@busly/ngrx",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "NgRx SignalStore features for the Busly event bus.",
+  "keywords": [
+    "event-bus",
+    "microfrontends",
+    "angular",
+    "ngrx",
+    "signals"
+  ],
+  "license": "MIT",
+  "author": "Roberto Manganelly",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robmanganelly/busly.git",
+    "directory": "packages/ngx-adapter/projects/busly/ngx-signals"
+  },
+  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/ngx-adapter/projects/busly/ngx-signals#readme",
+  "bugs": {
+    "url": "https://github.com/robmanganelly/busly/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@angular/core": "^22.3.0",
     "@ngrx/signals": "^22.0.0",
-    "@busly/core": "^0.0.0",
-    "@busly/angular": "^0.0.1",
+    "@busly/core": "^0.1.0",
+    "@busly/angular": "^0.1.0",
     "rxjs": "^7.8.0"
   },
   "sideEffects": false,

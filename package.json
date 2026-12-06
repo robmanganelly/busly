@@ -16,7 +16,8 @@
     "serve:host": "pnpm --filter mfe-host-ng22 start",
     "serve:mfe1": "pnpm --filter mfe-remote-ng21 start",
     "serve:mfe2": "pnpm --filter mfe-remote-js dev",
-    "serve:all": "pnpm run \"/^serve:(host|mfe1|mfe2)$/\""
+    "serve:all": "pnpm run \"/^serve:(host|mfe1|mfe2)$/\"",
+    "release:pack": "rm -rf .release && turbo run clean && turbo run pack:release"
   },
   "devDependencies": {
     "turbo": "^2.11.13",

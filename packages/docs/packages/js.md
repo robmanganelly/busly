@@ -29,7 +29,7 @@ The API mirrors [`@busly/angular`](/packages/angular), without DI or RxJS. Handl
 pnpm add @busly/js @busly/core
 ```
 
-Dependencies: `@busly/core`.
+Peer dependency: `@busly/core`. Install it once per page so every microfrontend shares the same bus.
 
 ## Event Creators
 

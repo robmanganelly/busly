@@ -2,11 +2,17 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
     },
     "@busly/docs#build": {
-      "outputs": [".vitepress/dist/**"]
+      "outputs": [
+        ".vitepress/dist/**"
+      ]
     },
     "dev": {
       "cache": false,
@@ -19,9 +25,17 @@
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": [
+        "^build"
+      ]
     },
     "clean": {
+      "cache": false
+    },
+    "pack:release": {
+      "dependsOn": [
+        "build"
+      ],
       "cache": false
     }
   }

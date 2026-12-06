@@ -16,7 +16,14 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/busly/ngx-adapter/tsconfig.lib.json",
-            "outputPath": "dist/busly/angular"
+            "outputPath": "dist/busly/angular",
+            "assets": [
+              {
+                "glob": "LICENSE",
+                "input": "projects/busly/ngx-adapter",
+                "output": "."
+              }
+            ]
           },
           "configurations": {
             "production": {},
@@ -31,7 +38,9 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "runner": "vitest",
-            "browsers": ["ChromiumHeadless"],
+            "browsers": [
+              "ChromiumHeadless"
+            ],
             "tsConfig": "projects/busly/ngx-adapter/tsconfig.spec.json"
           }
         }
@@ -47,7 +56,14 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/busly/ngx-signals/tsconfig.lib.json",
-            "outputPath": "dist/busly/ngrx"
+            "outputPath": "dist/busly/ngrx",
+            "assets": [
+              {
+                "glob": "LICENSE",
+                "input": "projects/busly/ngx-signals",
+                "output": "."
+              }
+            ]
           },
           "configurations": {
             "production": {},
@@ -62,7 +78,9 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "runner": "vitest",
-            "browsers": ["ChromiumHeadless"],
+            "browsers": [
+              "ChromiumHeadless"
+            ],
             "tsConfig": "projects/busly/ngx-signals/tsconfig.spec.json"
           }
         }

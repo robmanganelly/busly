@@ -10,7 +10,9 @@
     "lint:signals": "oxlint projects/busly/ngx-signals/src",
     "watch": "ng build @busly/angular --watch --configuration development",
     "test:adapter": "ng test @busly/angular --watch=false",
-    "test:signals": "ng test @busly/ngrx --watch=false"
+    "test:signals": "ng test @busly/ngrx --watch=false",
+    "clean": "rm -rf dist",
+    "pack:release": "(cd dist/busly/angular && pnpm pack --pack-destination ../../../../../.release) && (cd dist/busly/ngrx && pnpm pack --pack-destination ../../../../../.release)"
   },
   "private": true,
   "packageManager": "pnpm@12.27.0",

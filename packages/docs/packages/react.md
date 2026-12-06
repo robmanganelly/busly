@@ -10,7 +10,7 @@ Two hooks and an optional provider. Built directly on `@busly/core`, nothing els
 pnpm add @busly/react @busly/core
 ```
 
-Peer dependency: `react` 18 or newer. Event creators: [`@busly/events`](/packages/events), `@ngrx/signals/events`, or your own. Any `((payload) => { type, payload }) & { type }` works.
+Peer dependencies: `@busly/core` (one copy per page, shared by every microfrontend) and `react` 18 or newer. Event creators: [`@busly/events`](/packages/events), `@ngrx/signals/events`, or your own. Any `((payload) => { type, payload }) & { type }` works.
 
 ## Define events
 

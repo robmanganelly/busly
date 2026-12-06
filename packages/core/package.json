@@ -1,6 +1,28 @@
 {
   "name": "@busly/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Framework-agnostic event bus for microfrontends and multi-tab coordination over BroadcastChannel.",
+  "keywords": [
+    "event-bus",
+    "microfrontends",
+    "broadcastchannel",
+    "multi-tab",
+    "events"
+  ],
+  "license": "MIT",
+  "author": "Roberto Manganelly",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robmanganelly/busly.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/robmanganelly/busly/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -10,14 +32,19 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist", "src"],
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
     "test": "vitest run",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "pack:release": "pnpm pack --pack-destination ../../.release"
   },
   "devDependencies": {
     "@vitest/browser-playwright": "^5.0.0",

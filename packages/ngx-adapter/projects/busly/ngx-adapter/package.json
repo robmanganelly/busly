@@ -1,10 +1,30 @@
 {
   "name": "@busly/angular",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "Angular adapter for the Busly event bus.",
+  "keywords": [
+    "event-bus",
+    "microfrontends",
+    "angular"
+  ],
+  "license": "MIT",
+  "author": "Roberto Manganelly",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robmanganelly/busly.git",
+    "directory": "packages/ngx-adapter/projects/busly/ngx-adapter"
+  },
+  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/ngx-adapter/projects/busly/ngx-adapter#readme",
+  "bugs": {
+    "url": "https://github.com/robmanganelly/busly/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0",
-    "@busly/core": "^0.0.0"
+    "@busly/core": "^0.1.0"
   },
   "sideEffects": false,
   "exports": {

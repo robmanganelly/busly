@@ -1,6 +1,27 @@
 {
   "name": "@busly/events",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "NgRx-shaped event creators (eventGroup, type) for the Busly event bus. Zero dependencies.",
+  "keywords": [
+    "event-bus",
+    "events",
+    "event-creators",
+    "ngrx"
+  ],
+  "license": "MIT",
+  "author": "Roberto Manganelly",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robmanganelly/busly.git",
+    "directory": "packages/events"
+  },
+  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/events#readme",
+  "bugs": {
+    "url": "https://github.com/robmanganelly/busly/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -10,14 +31,19 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist", "src"],
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
   "sideEffects": false,
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
     "test": "vitest run",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "pack:release": "pnpm pack --pack-destination ../../.release"
   },
   "devDependencies": {
     "@vitest/browser-playwright": "^5.0.0",

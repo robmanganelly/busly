@@ -8,7 +8,7 @@
 pnpm add @busly/zustand @busly/js @busly/core zustand
 ```
 
-Dependencies: [`@busly/js`](/packages/js), `@busly/core`. Peer: `zustand` 4 or newer (types only, nothing from it is bundled).
+Peer dependencies: [`@busly/js`](/packages/js), `@busly/core` (one copy per page, shared by every microfrontend), and `zustand` 4 or newer (types only, nothing from it is bundled).
 
 ## Use
 

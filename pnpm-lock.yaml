@@ -415,11 +415,10 @@ importers:
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))
 
   packages/js-adapter:
-    dependencies:
-      '@busly/core':
-        specifier: workspace:*
-        version: link:../core
     devDependencies:
+      '@busly/core':
+        specifier: workspace:^
+        version: link:../core
       '@vitest/browser-playwright':
         specifier: ^5.0.0
         version: 5.1.2(playwright@1.65.2)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))(vitest@5.1.2)
@@ -489,11 +488,10 @@ importers:
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))
 
   packages/react:
-    dependencies:
-      '@busly/core':
-        specifier: workspace:*
-        version: link:../core
     devDependencies:
+      '@busly/core':
+        specifier: workspace:^
+        version: link:../core
       '@types/react':
         specifier: ^19.0.0
         version: 19.3.3
@@ -517,14 +515,13 @@ importers:
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))
 
   packages/zustand:
-    dependencies:
+    devDependencies:
       '@busly/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
       '@busly/js':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../js-adapter
-    devDependencies:
       '@vitest/browser-playwright':
         specifier: ^5.0.0
         version: 5.1.2(playwright@1.65.2)(vite@8.3.8(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2))(vitest@5.1.2)
@@ -1024,14 +1021,14 @@ packages:
     peerDependencies:
       '@angular/common': ^22.3.0
       '@angular/core': ^22.3.0
-      '@busly/core': ^0.0.0
+      '@busly/core': ^0.1.0
 
   '@busly/ngrx@file:packages/ngx-adapter/dist/busly/ngrx':
     resolution: {directory: packages/ngx-adapter/dist/busly/ngrx, type: directory}
     peerDependencies:
       '@angular/core': ^22.3.0
-      '@busly/angular': ^0.0.1
-      '@busly/core': ^0.0.0
+      '@busly/angular': ^0.1.0
+      '@busly/core': ^0.1.0
       '@ngrx/signals': ^22.0.0
       rxjs: ^7.8.0
 
