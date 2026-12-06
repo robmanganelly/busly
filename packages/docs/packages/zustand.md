@@ -8,83 +8,101 @@
 
 > Reduce Busly events into a Zustand store, as a middleware (`busly`) or on an existing store (`busReducer`). Mirrors `withBusReducer` / `on` from [`@busly/ngrx`](/packages/ngrx).
 
+Guide: [React → Using on Zustand projects](/documentation/usage/react#using-on-zustand-projects).
+
 ## Install
 
 ```bash
 pnpm add @busly/zustand @busly/js @busly/core zustand
 ```
 
-Peer dependencies: [`@busly/js`](/packages/js), `@busly/core` (one copy per page, shared by every microfrontend), and `zustand` 4 or newer (types only, nothing from it is bundled).
+Peers: [`@busly/js`](/packages/js), `@busly/core` (one copy per page), `zustand` 4+ (types only, nothing bundled). Works with vanilla stores too, no React needed.
 
-## Use
+## `on`
 
 ```ts
-import { create } from 'zustand';
-import { createDispatcher, createReceiver } from '@busly/js';
-import { on, busly, busReducer } from '@busly/zustand';
-import { counterEvents } from './counter.events';
-
-const counter = createDispatcher(counterEvents);
-
-// state: reducers run in the `on` cohort
-export const useCounter = create<{ count: number; set: (n: number) => void }>()(
-  busly(
-    () => ({
-      count: 0,
-      set: (n) => counter.set(n), // no set(): the event updates every context, this one too
-    }),
-    on(counterEvents.set, ({ payload }) => ({ count: payload })),
-    on(counterEvents.increment, (_event, state) => ({ count: state.count + 1 })),
-  ),
-);
-
-// effects: `lazy` cohort, reads reduced state
-createReceiver().lazy(counterEvents.set, async () => {
-  await api.save(useCounter.getState().count);
-  counter.saved();
-});
+function on<State, C extends IBusEventCreator[]>(
+  ...args: [...events: C, reducer: CaseReducer<State, C>]
+): CaseReducerResult<State, C>;
 ```
 
-`busly` composes with other middleware (`devtools`, `persist`, `subscribeWithSelector`, …) like any Zustand middleware.
+Creates a case reducer: one or more creators, then the reducer. Mirrors `on` from [`@busly/ngrx`](/packages/ngrx).
 
-### Existing store: `busReducer`
+- At least one creator, otherwise throws.
+- Reducer gets `(event, state)` and returns a partial, merged by `setState`.
+- Event is a `ReceivedEvent` from `@busly/js`: creator's event plus `source`, `ts`, `v`.
 
-Same cases, applied to a store that already exists (vanilla `createStore` or a hook from `create`). It returns a dispose function:
+## `busly`
+
+```ts
+const busly: <State, Mps, Mcs>(
+  initializer: StateCreator<State, Mps, Mcs>,
+  ...cases: CaseReducerResult<State, IBusEventCreator[]>[]
+) => StateCreator<State, Mps, Mcs>;
+```
+
+Middleware. Wires cases at store creation.
+
+```ts
+const useCounter = create<{ count: number }>()(
+  busly(() => ({ count: 0 }), on(counterEvents.set, ({ payload }) => ({ count: payload }))),
+);
+```
+
+- Composes with other middleware (`devtools`, `persist`, `subscribeWithSelector`, …).
+- Lives as long as the store. No dispose; use `busReducer` for removable wiring.
+
+## `busReducer`
+
+```ts
+function busReducer<State>(store: StoreApi<State>, ...cases: CaseReducerResult<State, IBusEventCreator[]>[]): () => void;
+```
+
+Applies cases to an existing store (vanilla `createStore` or a `create` hook). Returns a dispose that removes every case it registered.
 
 ```ts
 const off = busReducer(useCounter, on(counterEvents.set, ({ payload }) => ({ count: payload })));
-off(); // removes every case it registered
+off();
 ```
 
-In components, read the store as usual: `useCounter((s) => s.count)`. To dispatch from components, use [`@busly/react`](/packages/react) `useBusDispatch` or `@busly/js` `createDispatcher`.
+## Behavior
 
-## Rules
+Both `busly` and `busReducer`:
 
-- **The reducer** gets `(event, state)` and returns a partial. `setState` merges it in.
-- **The event** is the creator's event plus envelope metadata (`source`, `ts`, `v`). It is typed from the creators.
-- **Cases run in order.** Two cases for the same event type each see the result of the previous one.
-- **Reducers run in the `@busly/js` `on` cohort, and Zustand's `setState` is synchronous.** So every `lazy` handler, in any receiver and whatever order it subscribed in, reads the reduced state. Unlike React `useState`, this is where `on` / `lazy` pays off.
-- **The order only holds within one copy of `@busly/js`.** Microfrontends must share that copy, through module federation or import maps, for the order to hold across them.
-- **`on` requires at least one creator.** Busly has no listen-all.
-- **Actions that dispatch instead of calling `set`** keep every context in sync through one path. Local state changes one microtask later.
-- **`busly` lives as long as the store** and has no dispose. Use `busReducer` when you need to remove the wiring.
-- **On the server it does nothing**, using the same detection as `createReceiver`. Store state from Busly events isn't in the server HTML.
+- Listen in the `@busly/js` `on` cohort. `setState` is synchronous → every `@busly/js` `lazy` handler, in any receiver, reads reduced state.
+- Run cases in order. Two cases on one type: second sees first's result.
+- Order holds within one copy of `@busly/js`. Share it across microfrontends for cross-app order.
+- Server → no-op (same detection as `createReceiver`).
 
-## Public API
+## Types
 
-| Export              | Role                                                     |
-| ------------------- | -------------------------------------------------------- |
-| `busly`              | Middleware: case reducers wired at store creation        |
-| `busReducer`       | Applies case reducers to an existing store; returns dispose |
-| `on`                | Creates a case reducer: events plus reducer              |
-| `CaseReducer`       | Reducer type                                             |
-| `CaseReducerResult` | `on(...)` result type                                    |
+```ts
+type CaseReducer<State, C extends IBusEventCreator[]> = (
+  event: ReceivedEvent<C[number]>,
+  state: State,
+) => Partial<State>;
+
+interface CaseReducerResult<State, C extends IBusEventCreator[]> {
+  reducer: CaseReducer<State, C>;
+  events: C;
+}
+```
 
 ## vs `@busly/ngrx`
 
-| `@busly/ngrx`                                 | `@busly/zustand`                                 |
-| -------------------------------------------- | ----------------------------------------------- |
-| `withBusReducer(on(...))`                   | `busly(init, on(...))` / `busReducer(store, on(...))` |
-| Reducer returns partial, updater, or array   | Reducer returns a partial (it gets the state)   |
-| `withBusEventHandlers`                      | `@busly/js` `createReceiver().lazy` + `createDispatcher` |
-| Torn down with the injector                  | Store lifetime (`busly`) / returns dispose (`busReducer`) |
+| `@busly/ngrx`                              | `@busly/zustand`                                         |
+| ------------------------------------------ | -------------------------------------------------------- |
+| `withBusReducer(on(...))`                  | `busly(init, on(...))` / `busReducer(store, on(...))`    |
+| Reducer returns partial, updater, or array | Reducer returns a partial (gets the state)               |
+| `withBusEventHandlers`                     | `@busly/js` `createReceiver().lazy` + `createDispatcher` |
+| Torn down with the injector                | Store lifetime (`busly`) / dispose (`busReducer`)        |
+
+## Public API
+
+| Export              | Kind       | Role                                          |
+| ------------------- | ---------- | --------------------------------------------- |
+| `busly`             | middleware | Case reducers wired at store creation         |
+| `busReducer`        | function   | Case reducers on an existing store; dispose   |
+| `on`                | function   | Case reducer: creators plus reducer           |
+| `CaseReducer`       | type       | Reducer type                                  |
+| `CaseReducerResult` | type       | `on(...)` result type                         |

@@ -8,7 +8,7 @@
 
 > Tiny NgRx-shaped event creators (`eventGroup`, `type`). No dependencies.
 
-`eventGroup` and `type` produce `{ type, payload }` creators with a `.type` property. Event types are formatted `[Source] eventName`.
+Guide: [Define events](/documentation/usage#define-events).
 
 ## Install
 
@@ -16,7 +16,18 @@
 pnpm add @busly/events
 ```
 
-## Usage
+No dependencies. About 200 bytes minified and gzipped.
+
+## `eventGroup`
+
+```ts
+function eventGroup<Source extends string, Events extends Record<string, unknown>>(config: {
+  source: Source;
+  events: Events;
+}): { readonly [Name in keyof Events]: EventCreator<`[${Source}] ${Name}`, Events[Name]> };
+```
+
+Creates one creator per key of `events`. Type of each: `[source] eventName`, as a literal type.
 
 ```ts
 import { eventGroup, type } from '@busly/events';
@@ -29,21 +40,37 @@ export const counterPageEvents = eventGroup({
     loadSuccess: type<{ count: number }>(),
   },
 });
+
+counterPageEvents.set(42);    // { type: '[Counter Page] set', payload: 42 }
+counterPageEvents.set.type;   // '[Counter Page] set'
+counterPageEvents.increment(); // { type: '[Counter Page] increment', payload: undefined }
 ```
 
-`counterPageEvents.set(42)` returns `{ type: '[Counter Page] set', payload: 42 }`. `counterPageEvents.set.type` is `'[Counter Page] set'`.
+## `type`
 
-Creators are interchangeable with `@ngrx/signals/events` creators. [`@busly/js`](/packages/js) and [`@busly/angular`](/packages/angular) match by shape.
+```ts
+function type<T>(): T;
+```
 
-## Public API
+Captures a payload type. Returns `undefined` at runtime; the value is never used.
 
-| Export | Role |
-| --- | --- |
-| `eventGroup` | Creates event creators named `[source] eventName`. Payload types come from `type()`. |
-| `type` | Captures a payload type for an event definition. The value is unused at runtime. |
-| `EventCreator` | Type of a creator: a function returning `{ type, payload }`, plus a `.type` property. |
-| `EventInstance` | Type of the `{ type, payload }` value a creator returns. |
+## Types
+
+```ts
+type EventInstance<Type extends string, Payload> = {
+  type: Type;
+  payload: Payload;
+};
+
+type EventCreator<Type extends string, Payload> = ((payload: Payload) => EventInstance<Type, Payload>) & {
+  type: Type;
+};
+```
+
+## Compatibility
+
+Interchangeable with `@ngrx/signals/events` creators. Every Busly adapter matches creators by shape (`IBusEventCreator` from [`@busly/core`](/packages/core)), so either library, or hand-written creators, work.
 
 ## Credits
 
-Adapted from NgRx Signals (`@ngrx/signals` and `@ngrx/signals/events`), MIT License: <https://github.com/ngrx/platform>. The functions were duplicated to keep the bundle small.
+Adapted from NgRx Signals (`@ngrx/signals` and `@ngrx/signals/events`), MIT License: <https://github.com/ngrx/platform>. Duplicated to keep the bundle small.

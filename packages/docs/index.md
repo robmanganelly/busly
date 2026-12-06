@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: Busly
-  tagline: Framework-agnostic event bus for micro-frontends and multi-tab coordination.
+  tagline: An Event Bus for Real world micro-frontends.
   actions:
     - theme: brand
       text: Documentation

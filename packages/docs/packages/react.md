@@ -8,7 +8,7 @@
 
 > React hooks for the Busly event bus (`@busly/core`).
 
-Two hooks and an optional provider. Built directly on `@busly/core`, nothing else.
+Guide: [React](/documentation/usage/react).
 
 ## Install
 
@@ -16,117 +16,82 @@ Two hooks and an optional provider. Built directly on `@busly/core`, nothing els
 pnpm add @busly/react @busly/core
 ```
 
-Peer dependencies: `@busly/core` (one copy per page, shared by every microfrontend) and `react` 18 or newer. Event creators: [`@busly/events`](/packages/events), `@ngrx/signals/events`, or your own. Any `((payload) => { type, payload }) & { type }` works.
+Peers: `@busly/core` (one copy per page) and `react` 18+. Built on core only. Marked `'use client'`.
 
-## Define events
+## `useBusDispatch`
 
 ```ts
-import { eventGroup, type } from '@busly/events';
-
-export const counterEvents = eventGroup({
-  source: 'Counter',
-  events: {
-    increment: type<void>(),
-    set: type<number>(),
-  },
-});
+function useBusDispatch<G extends IBusEventGroup>(events: G, options?: EventOptions): SelfDispatchingEvents<G>;
 ```
 
-Define groups at module level. Payloads must be structured-cloneable.
+One function per creator of the group. Calling it creates the event and dispatches it.
 
-## Emit: `useBusDispatch`
+- Memoized on `events` and resolved `source`: stable across renders, safe in deps and `memo` props.
+- Methods are plain closures, safe to destructure.
+- `source`: `options.source` → nearest `BusProvider` → `'busly-react'`.
+- Non-cloneable payload → `DataCloneError`, thrown synchronously.
+- Server (render bodies, server actions) → no-op.
 
-```tsx
-import { useBusDispatch } from '@busly/react';
+Keep groups at module level: an inline literal is a new group, and a new dispatcher, each render.
 
-function Controls() {
-  const counter = useBusDispatch(counterEvents);
-  return <button onClick={() => counter.set(42)}>Set</button>;
+## `useBusEvent`
+
+```ts
+function useBusEvent<C extends IBusEventCreator>(events: C | readonly C[], handler: EventHandler<C>): void;
+```
+
+Listens while the component is mounted.
+
+- Subscribes in `useEffect`, unsubscribes on unmount. StrictMode double mount is safe.
+- One core subscription per type. Resubscribes only when the **set of types** changes; a new handler or array each render costs nothing.
+- Always calls the latest handler.
+- Duplicate types → each event delivered once. Empty array → throws.
+- Throwing handler doesn't stop others (core runs each in its own microtask).
+- Server → registers nothing (effects don't run).
+
+No `on` / `lazy` split: `setState` is async, so cohort order can't make state visible to later handlers. See [One single event handler](/documentation/usage/react#one-single-event-handler-in-pure-react-contexts).
+
+## `BusProvider`
+
+```ts
+function BusProvider(props: BusProviderProps): JSX.Element;
+
+interface BusProviderProps extends EventOptions {
+  children?: ReactNode;
 }
 ```
 
-- The result is stable while the group and `source` stay the same, so it's safe in deps and `memo` props.
-- Methods are plain closures, so it's safe to destructure them: `const { increment } = counter`.
-- An inline group literal is a new group on every render, which gives a new dispatcher. Keep groups at module level.
-
-## Listen: `useBusEvent`
+Optional. Sets the default `source` for every `useBusDispatch` below it. Value memoized on `source`: consumers re-render only when it changes. Without a provider, `source` is `'busly-react'`.
 
 ```tsx
-import { useBusEvent } from '@busly/react';
-
-function Count() {
-  const [count, setCount] = useState(0);
-  useBusEvent(counterEvents.set, ({ payload }) => setCount(payload));
-  useBusEvent([counterEvents.increment, counterEvents.set], (e) => log(e.type, e.source));
-  return <span>{count}</span>;
-}
-```
-
-- Subscribes on mount and unsubscribes on unmount.
-- The latest handler is always the one called. Passing a new handler or a new array on each render does **not** resubscribe; only a change in the set of event types does.
-- Listing the same type twice delivers each event once. An empty list throws.
-- The handler receives the event plus envelope metadata: `type`, `payload`, `source`, `ts`, `v`.
-- A throwing handler doesn't stop the others (core runs each handler in its own microtask).
-- StrictMode's double mount is safe.
-
-## `source`: `BusProvider`
-
-`source` labels the sender. Set it once for a subtree:
-
-```tsx
-import { BusProvider } from '@busly/react';
-
 <BusProvider source="checkout-mfe">
   <App />
 </BusProvider>
 ```
 
-The `source` used is, in order: `useBusDispatch(group, { source })`, then the nearest `BusProvider`, then `'busly-react'`. The provider is optional.
+## Received event
 
-Cost: one `useContext` per `useBusDispatch`. The provider value is memoized on `source`, so consumers only re-render when `source` changes, which in practice is never.
-
-## Why no `on` / `lazy`
-
-`@busly/js` and `@busly/angular` split listeners into `on` (state) and `lazy` (effects): every `on` runs before any `lazy`, so effects see the state `on` wrote. That relies on state writes that take effect right away.
-
-`setState` in React only queues an update, and the new value appears on the next render, after all handlers for the event have run. A `lazy` handler would still read the old state. The order would hold, but the reason for it wouldn't.
-
-React already has the ordering you need:
-
-- **Do side effects from the payload** in the same handler. The event carries the data, so you don't need to read state.
-- **Do effects that depend on state** in `useEffect`. It runs after React has applied the update.
-
-```tsx
-useBusEvent(cartEvents.added, ({ payload }) => {
-  setItems((items) => [...items, payload]); // state
-  track('cart_add', payload.id);            // effect, from payload
-});
+```ts
+type ReceivedEvent<C extends IBusEventCreator> = Envelope<ReturnType<C>['payload']> & ReturnType<C>;
+type EventHandler<C extends IBusEventCreator> = (event: ReceivedEvent<C>) => void;
 ```
 
-For state outside React (Zustand and similar), synchronous writes make `on` / `lazy` useful again. See [`@busly/zustand`](/packages/zustand).
-
-## Server-side rendering
-
-The package is marked `'use client'`.
-
-- `useBusEvent` registers nothing on the server, because effects don't run there.
-- `useBusDispatch` methods do nothing on the server (render bodies, server actions). They use `detectServer` from `@busly/core`.
-
-State that comes from Busly events is not in the server HTML. Load the state the server needs the usual way.
+Properties: `type`, `payload`, `source`, `ts`, `v`. See [What a receiver gets](/documentation/usage#what-a-receiver-gets).
 
 ## Public API
 
-| Export              | Role                                              |
-| ------------------- | ------------------------------------------------- |
-| `useBusDispatch`   | Self-dispatching functions for an event group     |
-| `useBusEvent`      | Listen to one or more event types while mounted   |
-| `BusProvider`      | Sets the default `source` for its subtree         |
-| `BusProviderProps` | Provider props type                               |
-| `EventHandler`      | Handler type for a creator                        |
-| `ReceivedEvent`     | Event type a handler receives                     |
+| Export             | Kind      | Role                                          |
+| ------------------ | --------- | --------------------------------------------- |
+| `useBusDispatch`   | hook      | Self-dispatching functions for an event group |
+| `useBusEvent`      | hook      | Listen to event types while mounted           |
+| `BusProvider`      | component | Default `source` for its subtree              |
+| `BusProviderProps` | type      | Provider props                                |
+| `EventHandler`     | type      | Handler for a creator                         |
+| `ReceivedEvent`    | type      | Event a handler receives                      |
 
 ## Related packages
 
-- [`@busly/core`](/packages/core): the event bus
+- [`@busly/core`](/packages/core): the bus
 - [`@busly/events`](/packages/events): event creators
+- [`@busly/zustand`](/packages/zustand): Zustand reducers
 - [`@busly/js`](/packages/js): vanilla adapter, with `on` / `lazy`

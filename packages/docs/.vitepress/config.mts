@@ -15,11 +15,23 @@ export default defineConfig({
         text: 'Documentation',
         items: [
           { text: 'Introduction', link: '/documentation/introduction' },
-          { text: 'Install', link: '/documentation/install' },
+          {
+            text: 'Usage',
+            link: '/documentation/usage',
+            collapsed: false,
+            items: [
+              { text: 'TypeScript', link: '/documentation/usage/typescript' },
+              { text: 'Angular', link: '/documentation/usage/angular' },
+              { text: 'React', link: '/documentation/usage/react' },
+              { text: 'Web Components', link: '/documentation/usage/web-components' },
+              { text: 'Custom adapters', link: '/documentation/usage/adapters' },
+            ],
+          },
+          { text: 'Scope', link: '/documentation/scope-and-limitations' },
         ],
       },
       {
-        text: 'Packages',
+        text: 'API Reference',
         items: [
           { text: '@busly/core', link: '/packages/core' },
           { text: '@busly/events', link: '/packages/events' },
