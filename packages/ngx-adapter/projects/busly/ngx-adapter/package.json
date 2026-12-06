@@ -14,7 +14,7 @@
     "url": "git+https://github.com/robmanganelly/busly.git",
     "directory": "packages/ngx-adapter/projects/busly/ngx-adapter"
   },
-  "homepage": "https://github.com/robmanganelly/busly/tree/master/packages/ngx-adapter/projects/busly/ngx-adapter#readme",
+  "homepage": "https://busly.obsidiancodes.com/packages/angular",
   "bugs": {
     "url": "https://github.com/robmanganelly/busly/issues"
   },

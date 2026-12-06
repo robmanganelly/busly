@@ -2,6 +2,8 @@
 
 Framework-agnostic event bus for microfrontends and multi-tab coordination using BroadcastChannel.
 
+[Official docs](https://busly.obsidiancodes.com)
+
 ## Packages
 
 - `@busly/core` — pure JS event bus + envelope schemas
