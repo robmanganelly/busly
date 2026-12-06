@@ -80,7 +80,13 @@ All 7 must succeed.
 
 Do not publish. Tell the user (fill in `<v>`):
 
-> Ready to publish `<v>`. Publish **in this order** (peers first). Each command needs a **fresh 2FA code in `--otp`**: codes expire after ~30s, so get a new one for every package.
+> Ready to publish `<v>`. Quickest way: one 2FA code publishes all 7 in parallel, and any that fail are retried with a fresh code:
+>
+> ```bash
+> bash scripts/publish.sh
+> ```
+>
+> Or publish by hand, **in this order** (peers first). Each command needs a **fresh 2FA code in `--otp`**: codes expire after ~30s, so get a new one for every package.
 >
 > ```bash
 > npm publish .release/busly-core-<v>.tgz --otp=XXXXXX
