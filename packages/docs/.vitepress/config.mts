@@ -22,11 +22,28 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: false,
   sitemap: { hostname: "https://busly.obsidiancodes.com" },
-  head: [["link", { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "llms.txt" }]],
+  srcExclude: ["snippets/**"],
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg" }],
+    ["link", { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "llms.txt" }],
+    ["meta", { property: "og:type", content: "website" }],
+    ["meta", { property: "og:site_name", content: "Busly" }],
+    ["meta", { property: "og:title", content: "Busly: an event bus for real-world micro-frontends" }],
+    [
+      "meta",
+      {
+        property: "og:description",
+        content: "Framework-agnostic, type-safe event bus for micro-frontends, tabs and workers on the same origin.",
+      },
+    ],
+    ["meta", { property: "og:image", content: "https://busly.obsidiancodes.com/media/busly-overview-wide-poster.jpg" }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
+  ],
   vite: {
     plugins: [
       llmstxt({
         domain: "https://busly.obsidiancodes.com",
+        ignoreFiles: ["snippets/**"],
         customTemplateVariables: {
           description: llmsDescription,
           details: llmsDetails,
@@ -35,6 +52,7 @@ export default defineConfig({
     ],
   },
   themeConfig: {
+    logo: "/logo.svg",
     nav: [
       { text: "Guide", link: "/documentation/introduction" },
       { text: "Packages", link: "/packages/core" },
