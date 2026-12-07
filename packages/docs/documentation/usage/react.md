@@ -1,3 +1,7 @@
+---
+description: 'Using Busly in React with @busly/react: useBusDispatch, useBusEvent, single event handlers, Zustand integration (busly middleware, busReducer) and server-side rendering.'
+---
+
 # React
 
 React projects use [`@busly/react`](/packages/react), a small package with two hooks and an optional provider. If you manage state with Zustand, there's also [`@busly/zustand`](/packages/zustand), covered further down this page.

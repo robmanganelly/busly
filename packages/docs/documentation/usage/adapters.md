@@ -1,3 +1,7 @@
+---
+description: 'Building a custom framework adapter, either by wrapping @busly/js or on top of @busly/core: rules every adapter must follow, dispatching, listening, on/lazy, and a checklist.'
+---
+
 # Creating your own adapters
 
 An adapter's job is to map `@busly/core` onto the patterns a framework already uses, whether those are hooks, signals, stores, or dependency injection. The official adapters are built exactly this way, and nothing stops you from writing your own.

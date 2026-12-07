@@ -1,3 +1,7 @@
+---
+description: 'API reference for @busly/events, dependency-free NgRx-shaped event creators: eventGroup, type and their types.'
+---
+
 # `@busly/events`
 
 [![npm](https://img.shields.io/npm/v/@busly/events)](https://www.npmjs.com/package/@busly/events)

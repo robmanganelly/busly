@@ -1,3 +1,7 @@
+---
+description: 'API reference for @busly/zustand: reduce bus events into a Zustand store with the busly middleware or busReducer, and on handlers.'
+---
+
 # `@busly/zustand`
 
 [![npm](https://img.shields.io/npm/v/@busly/zustand)](https://www.npmjs.com/package/@busly/zustand)

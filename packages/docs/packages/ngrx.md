@@ -1,3 +1,7 @@
+---
+description: 'API reference for @busly/ngrx, NgRx SignalStore features for the bus: on, withBusReducer, withBusEventHandlers, and how they compare with @ngrx/signals/events.'
+---
+
 # `@busly/ngrx`
 
 [![npm](https://img.shields.io/npm/v/@busly/ngrx)](https://www.npmjs.com/package/@busly/ngrx)
