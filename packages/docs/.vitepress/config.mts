@@ -19,6 +19,8 @@ export default defineConfig({
   description: "Framework-agnostic event bus for microfrontends and multi-tab coordination.",
   cleanUrls: true,
   lastUpdated: false,
+  sitemap: { hostname: "https://busly.obsidiancodes.com" },
+  head: [["link", { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "llms.txt" }]],
   vite: {
     plugins: [
       llmstxt({
