@@ -437,6 +437,12 @@ importers:
 
   packages/docs:
     devDependencies:
+      '@fontsource/caveat':
+        specifier: ^5.3.0
+        version: 5.3.0
+      roughjs:
+        specifier: ^4.6.6
+        version: 4.6.6
       vite:
         specifier: ^5.4.21
         version: 5.4.21(@types/node@26.6.11)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)
@@ -446,6 +452,9 @@ importers:
       vitepress-plugin-llms:
         specifier: ^1.15.0
         version: 1.15.0(supports-color@8.1.1)(vite@5.4.21(@types/node@26.6.11)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4))
+      vue:
+        specifier: ^3.5.47
+        version: 3.5.47(typescript@5.9.3)
 
   packages/events:
     devDependencies:
@@ -1680,6 +1689,9 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/caveat@5.3.0':
+    resolution: {integrity: sha512-eHTfzQxFSW9ABERRLNruHoNJmKed2J7pqTUc5lp4a4POMgXGKpxmWj3d9Hz10kmAg6iuTTLe6UagbA4bnsmfQw==}
 
   '@harperfast/extended-iterable@1.0.5':
     resolution: {integrity: sha512-4ScXlphaKEa49RpHmqwATq9QI9aUTdWVYDlJkzxhsD7ShJP+pHCYLznMO9n/wREY8jPjRZ59wLJY6HM5yB5Gkw==}
@@ -7813,6 +7825,8 @@ snapshots:
     optional: true
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource/caveat@5.3.0': {}
 
   '@harperfast/extended-iterable@1.0.5':
     optional: true
