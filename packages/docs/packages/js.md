@@ -16,9 +16,21 @@ This page is the API reference. For a guided introduction, see the [TypeScript](
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [pnpm]
 pnpm add @busly/js @busly/core
 ```
+
+```bash [npm]
+npm install @busly/js @busly/core
+```
+
+```bash [bun]
+bun add @busly/js @busly/core
+```
+
+:::
 
 The only peer dependency is `@busly/core`, which should be installed once per page. Since the package doesn't depend on any framework, it works in vanilla code, Vue, Svelte, Solid, Web Components, and workers alike.
 

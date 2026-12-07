@@ -16,9 +16,21 @@ This page is the API reference. For a guided introduction, see [Using with signa
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [pnpm]
 pnpm add @busly/ngrx @busly/angular @busly/core @ngrx/signals
 ```
+
+```bash [npm]
+npm install @busly/ngrx @busly/angular @busly/core @ngrx/signals
+```
+
+```bash [bun]
+bun add @busly/ngrx @busly/angular @busly/core @ngrx/signals
+```
+
+:::
 
 The peer dependencies are `@angular/core`, `@ngrx/signals` 22 (only the core entry point, not `/events`), `@busly/core`, [`@busly/angular`](/packages/angular), and `rxjs`.
 

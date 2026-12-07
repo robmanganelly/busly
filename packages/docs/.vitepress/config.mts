@@ -12,7 +12,9 @@ Constraints:
 - Same-origin browsing contexts only; browser only (adapters are no-ops during server-side rendering).
 - Payloads are not validated by the bus: event types are compile-time contracts only. Validate in your own handlers if needed.
 - Events are untrusted data; don't send secrets over the bus.
-- It is a messaging channel, not a shared state solution.`;
+- It is a messaging channel, not a shared state solution.
+
+Agent skill with Busly patterns for coding agents: \`npx skills add obsidiancodes/skills --skill busly\`.`;
 
 export default defineConfig({
   title: "Busly",
@@ -55,6 +57,7 @@ export default defineConfig({
             ],
           },
           { text: "Scope", link: "/documentation/scope-and-limitations" },
+          { text: "Working with AI", link: "/documentation/working-with-ai" },
         ],
       },
       {
