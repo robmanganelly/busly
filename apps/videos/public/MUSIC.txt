@@ -1,0 +1,7 @@
+Track:        Dance Upbeat Pop
+Artist:       Kulakovka
+Source URL:   https://pixabay.com/music/dance-dance-upbeat-pop-611603/
+License:      Pixabay Content License (https://pixabay.com/service/license-summary/)
+              Free for commercial use. No attribution required.
+Attribution:  None required.
+File:         public/music.mp3 (git-ignored; re-download from the source URL to render with music)
