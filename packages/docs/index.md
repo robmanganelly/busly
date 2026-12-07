@@ -70,8 +70,12 @@ features:
 </template>
 <template #tab-1>
 
-<video class="home-video" controls preload="none" playsinline poster="/media/busly-overview-poster.jpg">
+<video class="home-video home-video-square" controls preload="none" playsinline poster="/media/busly-overview-poster.jpg">
   <source src="/media/busly-overview.mp4" type="video/mp4" />
+</video>
+
+<video class="home-video home-video-wide" controls preload="none" playsinline poster="/media/busly-overview-wide-poster.jpg">
+  <source src="/media/busly-overview-wide.mp4" type="video/mp4" />
 </video>
 
 </template>

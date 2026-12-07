@@ -36,8 +36,8 @@ export default defineConfig({
         content: "Framework-agnostic, type-safe event bus for micro-frontends, tabs and workers on the same origin.",
       },
     ],
-    ["meta", { property: "og:image", content: "https://busly.obsidiancodes.com/media/busly-overview-poster.jpg" }],
-    ["meta", { name: "twitter:card", content: "summary" }],
+    ["meta", { property: "og:image", content: "https://busly.obsidiancodes.com/media/busly-overview-wide-poster.jpg" }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
   vite: {
     plugins: [

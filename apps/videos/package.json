@@ -6,7 +6,9 @@
     "studio": "remotion studio",
     "render": "remotion render BuslyOverview out/busly-overview.mp4",
     "poster": "remotion still BuslyOverview out/busly-overview-poster.jpg --frame=885",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "render:wide": "remotion render BuslyOverviewWide out/busly-overview-wide.mp4",
+    "poster:wide": "remotion still BuslyOverviewWide out/busly-overview-wide-poster.jpg --frame=885"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

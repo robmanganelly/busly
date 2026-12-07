@@ -155,3 +155,19 @@
   border-color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
 }
+
+/* square video on narrow screens, 16:9 video on wide ones */
+.home-video-wide {
+  display: none;
+  max-width: 920px;
+}
+
+@media (min-width: 768px) {
+  .home-video-square {
+    display: none;
+  }
+
+  .home-video-wide {
+    display: block;
+  }
+}

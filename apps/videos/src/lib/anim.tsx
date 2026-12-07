@@ -135,13 +135,13 @@ export const WriteLines = ({ lines, x, y, size, gap, from, to, color }: {
 };
 
 /** ERASE: children disappear behind a soft mask sweeping left to right across the frame, ease-in. */
-export const Erase = ({ from, to, children }: { from: number; to: number; children: ReactNode }) => {
+export const Erase = ({ from, to, span = SIZE, children }: { from: number; to: number; span?: number; children: ReactNode }) => {
   const id = useMaskId();
   const p = useProgress(from, to, Easing.in(Easing.quad));
   if (p >= 1) return null;
   if (p <= 0) return <g>{children}</g>;
   const soft = 160;
-  const edge = -SIZE * 0.2 + p * (SIZE * 1.4 + soft);
+  const edge = -span * 0.2 + p * (span * 1.4 + soft);
   return (
     <g mask={`url(#${id})`}>
       <mask id={id} {...region}>
