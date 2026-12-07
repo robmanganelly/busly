@@ -16,9 +16,21 @@ This page is the API reference. For a guided introduction, see the [React guide]
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [pnpm]
 pnpm add @busly/react @busly/core
 ```
+
+```bash [npm]
+npm install @busly/react @busly/core
+```
+
+```bash [bun]
+bun add @busly/react @busly/core
+```
+
+:::
 
 The peer dependencies are `@busly/core`, installed once per page, and `react` 18 or newer. The package is built on core alone and is marked `'use client'`.
 

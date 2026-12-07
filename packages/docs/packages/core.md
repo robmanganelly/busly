@@ -16,9 +16,21 @@ This is the low-level bus that every other package builds on. Most applications 
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [pnpm]
 pnpm add @busly/core
 ```
+
+```bash [npm]
+npm install @busly/core
+```
+
+```bash [bun]
+bun add @busly/core
+```
+
+:::
 
 Install it only once per page, so that every microfrontend and adapter shares the same copy.
 

@@ -16,9 +16,21 @@ For a walkthrough of how to use these creators, see [Define events](/documentati
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [pnpm]
 pnpm add @busly/events
 ```
+
+```bash [npm]
+npm install @busly/events
+```
+
+```bash [bun]
+bun add @busly/events
+```
+
+:::
 
 The package has no dependencies and adds about 200 bytes, minified and gzipped.
 

@@ -87,3 +87,25 @@ To meet these goals, Busly is split into small, focused packages. Which ones you
 - [`@busly/ngrx`](/packages/ngrx)
 
 Install only the ones you need. Each [Usage](/documentation/usage) guide lists the packages for its framework.
+
+## Working with AI
+
+When working with AI coding agents, you can install the Busly skill from ObsidianCodes:
+
+::: code-group
+
+```bash [pnpm]
+pnpm dlx skills add obsidiancodes/skills --skill busly
+```
+
+```bash [npm]
+npx skills add obsidiancodes/skills --skill busly
+```
+
+```bash [bun]
+bunx skills add obsidiancodes/skills --skill busly
+```
+
+:::
+
+See [Working with AI](/documentation/working-with-ai) for more details.

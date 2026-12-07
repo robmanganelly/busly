@@ -16,9 +16,21 @@ This page is the API reference. For a guided introduction, see [Using on Zustand
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [pnpm]
 pnpm add @busly/zustand @busly/js @busly/core zustand
 ```
+
+```bash [npm]
+npm install @busly/zustand @busly/js @busly/core zustand
+```
+
+```bash [bun]
+bun add @busly/zustand @busly/js @busly/core zustand
+```
+
+:::
 
 The peer dependencies are [`@busly/js`](/packages/js), `@busly/core` (installed once per page), and `zustand` 4 or newer. Only Zustand's types are used, so nothing from it ends up in the bundle. The package works with vanilla stores too, so React isn't required.
 
