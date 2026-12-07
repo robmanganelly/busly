@@ -1,3 +1,7 @@
+---
+description: 'Using Busly in Angular with @busly/angular: injectBusDispatch, BusDispatcher, listening via subscribe, signals or the async pipe, zone-based apps, and NgRx SignalStore integration.'
+---
+
 # Angular
 
 Angular projects use [`@busly/angular`](/packages/angular), which exposes the bus through injectable services and RxJS Observables. Its API deliberately stays close to `@ngrx/signals/events`, so if you know one, the other will feel familiar. If you use NgRx SignalStore, the integration lives in a separate package, [`@busly/ngrx`](/packages/ngrx).

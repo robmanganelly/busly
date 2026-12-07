@@ -1,3 +1,7 @@
+---
+description: 'Using Busly in plain TypeScript/JavaScript with @busly/js: dispatching, listening, cleanup, error handling and on/lazy handlers.'
+---
+
 # TypeScript
 
 For plain TypeScript or JavaScript projects, use [`@busly/js`](/packages/js). It has no framework, dependency injection, or RxJS involved, just functions and callbacks.

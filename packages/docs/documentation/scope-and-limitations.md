@@ -1,3 +1,7 @@
+---
+description: 'What Busly is not (shared state), and its design decisions: no runtime payload validation, events as untrusted data, browser only.'
+---
+
 # Scope
 
 ## What Busly is and what it is not

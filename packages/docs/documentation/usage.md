@@ -1,3 +1,7 @@
+---
+description: 'Core concepts shared by every adapter: defining events, payload rules, what a receiver gets, source, on/lazy handlers, delivery, reach and server-side rendering.'
+---
+
 # Usage
 
 **Busly** carries events between parts of your application that otherwise have no way of talking to each other. It is built for the browser and only works there; the [Scope](/documentation/scope-and-limitations) page explains why. If an adapter runs on the server, it simply does nothing (more on that in [Server-side rendering](#server-side-rendering)).

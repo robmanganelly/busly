@@ -1,3 +1,7 @@
+---
+description: 'What Busly is, the problem it solves for real-world micro-frontends and multi-tab apps, a first end-to-end example, goals and package structure.'
+---
+
 # Introduction
 
 [![license](https://img.shields.io/npm/l/@busly/core)](https://github.com/robmanganelly/busly/blob/master/LICENSE)

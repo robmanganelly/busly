@@ -1,3 +1,7 @@
+---
+description: 'API reference for @busly/core, the low-level bus: emit, subscribe, isBusEvent, detectServer, types, server behavior and security notes.'
+---
+
 # `@busly/core`
 
 [![npm](https://img.shields.io/npm/v/@busly/core)](https://www.npmjs.com/package/@busly/core)

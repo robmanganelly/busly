@@ -1,3 +1,7 @@
+---
+description: 'API reference for @busly/react: useBusDispatch, useBusEvent, BusProvider and the received event shape.'
+---
+
 # `@busly/react`
 
 [![npm](https://img.shields.io/npm/v/@busly/react)](https://www.npmjs.com/package/@busly/react)

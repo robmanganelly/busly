@@ -1,50 +1,77 @@
-import { defineConfig } from 'vitepress';
+import { defineConfig } from "vitepress";
+import llmstxt from "vitepress-plugin-llms";
+
+const llmsDescription =
+  "Lightweight, framework-agnostic, type-safe event bus for micro-frontends and multi-tab coordination on the same origin, built on BroadcastChannel. Adapters for JavaScript, React and Angular; store integrations for Zustand and NgRx SignalStore.";
+
+const llmsDetails = `Busly carries typed events between parts of a frontend that otherwise can't talk to each other: micro-frontends written in different frameworks on one page, and separate tabs, windows or workers on the same origin. Transport is the browser's BroadcastChannel.
+
+Mental model: define events once with \`eventGroup\` and \`type<T>()\` from \`@busly/events\`, as a contract shared by sender and receiver, then emit and listen through a framework adapter.
+
+Constraints:
+- Same-origin browsing contexts only; browser only (adapters are no-ops during server-side rendering).
+- Payloads are not validated by the bus: event types are compile-time contracts only. Validate in your own handlers if needed.
+- Events are untrusted data; don't send secrets over the bus.
+- It is a messaging channel, not a shared state solution.`;
 
 export default defineConfig({
-  title: 'Busly',
-  description: 'Framework-agnostic event bus for microfrontends and multi-tab coordination.',
+  title: "Busly",
+  description: "Framework-agnostic event bus for microfrontends and multi-tab coordination.",
   cleanUrls: true,
   lastUpdated: false,
+  sitemap: { hostname: "https://busly.obsidiancodes.com" },
+  head: [["link", { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "llms.txt" }]],
+  vite: {
+    plugins: [
+      llmstxt({
+        domain: "https://busly.obsidiancodes.com",
+        customTemplateVariables: {
+          description: llmsDescription,
+          details: llmsDetails,
+        },
+      }),
+    ],
+  },
   themeConfig: {
     nav: [
-      { text: 'Guide', link: '/documentation/introduction' },
-      { text: 'Packages', link: '/packages/core' },
+      { text: "Guide", link: "/documentation/introduction" },
+      { text: "Packages", link: "/packages/core" },
     ],
     sidebar: [
       {
-        text: 'Documentation',
+        text: "Documentation",
         items: [
-          { text: 'Introduction', link: '/documentation/introduction' },
+          { text: "Introduction", link: "/documentation/introduction" },
           {
-            text: 'Usage',
-            link: '/documentation/usage',
+            text: "Usage",
+            link: "/documentation/usage",
             collapsed: false,
             items: [
-              { text: 'TypeScript', link: '/documentation/usage/typescript' },
-              { text: 'Angular', link: '/documentation/usage/angular' },
-              { text: 'React', link: '/documentation/usage/react' },
-              { text: 'Web Components', link: '/documentation/usage/web-components' },
-              { text: 'Custom adapters', link: '/documentation/usage/adapters' },
+              { text: "TypeScript", link: "/documentation/usage/typescript" },
+              { text: "Angular", link: "/documentation/usage/angular" },
+              { text: "React", link: "/documentation/usage/react" },
+              { text: "Web Components", link: "/documentation/usage/web-components" },
+              { text: "Custom adapters", link: "/documentation/usage/adapters" },
             ],
           },
-          { text: 'Scope', link: '/documentation/scope-and-limitations' },
+          { text: "Scope", link: "/documentation/scope-and-limitations" },
         ],
       },
       {
-        text: 'API Reference',
+        text: "API Reference",
         items: [
-          { text: '@busly/core', link: '/packages/core' },
-          { text: '@busly/events', link: '/packages/events' },
-          { text: '@busly/js', link: '/packages/js' },
-          { text: '@busly/react', link: '/packages/react' },
-          { text: '@busly/zustand', link: '/packages/zustand' },
-          { text: '@busly/angular', link: '/packages/angular' },
-          { text: '@busly/ngrx', link: '/packages/ngrx' },
+          { text: "@busly/core", link: "/packages/core" },
+          { text: "@busly/events", link: "/packages/events" },
+          { text: "@busly/js", link: "/packages/js" },
+          { text: "@busly/react", link: "/packages/react" },
+          { text: "@busly/zustand", link: "/packages/zustand" },
+          { text: "@busly/angular", link: "/packages/angular" },
+          { text: "@busly/ngrx", link: "/packages/ngrx" },
         ],
       },
     ],
-    socialLinks: [{ icon: 'github', link: 'https://github.com/robmanganelly/busly' }],
-    search: { provider: 'local' },
+    socialLinks: [{ icon: "github", link: "https://github.com/robmanganelly/busly" }],
+    search: { provider: "local" },
     outline: [2, 3],
   },
 });

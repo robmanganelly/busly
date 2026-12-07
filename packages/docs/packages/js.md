@@ -1,3 +1,7 @@
+---
+description: 'API reference for @busly/js, the framework-agnostic adapter: createDispatcher, dispatch, createReceiver with on/lazy/dispose, and the received event shape.'
+---
+
 # `@busly/js`
 
 [![npm](https://img.shields.io/npm/v/@busly/js)](https://www.npmjs.com/package/@busly/js)

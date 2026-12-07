@@ -1,3 +1,7 @@
+---
+description: 'API reference for @busly/angular: BusDispatcher, injectBusDispatch, provideBusDispatcher, BusEvents, isBusDelivered and Zone.js notes.'
+---
+
 # `@busly/angular`
 
 [![npm](https://img.shields.io/npm/v/@busly/angular)](https://www.npmjs.com/package/@busly/angular)

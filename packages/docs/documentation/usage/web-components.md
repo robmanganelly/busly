@@ -1,3 +1,7 @@
+---
+description: 'Using Busly with Web Components, Lit, Vue, Svelte and workers via @busly/js, and sharing one copy of the bus between apps.'
+---
+
 # Web Components, Lit, and other frameworks
 
 There's no dedicated adapter for Web Components, Lit, Vue, or Svelte yet, but you don't really need one. [`@busly/js`](/packages/js) has no framework dependency, and it fits naturally into any component model. Its full API is covered in the [TypeScript guide](/documentation/usage/typescript).
