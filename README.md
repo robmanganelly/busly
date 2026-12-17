@@ -62,3 +62,7 @@ pnpm build
 ```
 
 Core never imports from adapters. This is enforced by oxlint `no-restricted-imports` in `.oxlintrc.json`.
+
+## Contributing
+
+Contributions are welcome. Please open an issue first: see [CONTRIBUTING.md](CONTRIBUTING.md).
